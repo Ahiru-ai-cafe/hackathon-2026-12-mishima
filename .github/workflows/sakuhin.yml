@@ -1,0 +1,100 @@
+name: 作品の点検と襖の撮影
+on:
+  push:
+    branches: [main]
+    paths: ['apps/**', 'miina/**', '**.html', '.github/workflows/sakuhin.yml', '.github/scripts/**']
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: sakuhin-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tenken:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - if: ${{ !cancelled() }}
+        run: python3 .github/scripts/tenken.py --base "$BASE"
+        env:
+          BASE: ${{ github.event.before }}
+
+  satsuei:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    outputs:
+      photos: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: |
+          if [ "$(python3 .github/scripts/hozon.py --list)" != '{}' ]; then
+            sudo apt-get update
+            sudo apt-get install -y fonts-noto-cjk
+            node .github/scripts/satsuei.mjs --out "$RUNNER_TEMP/photos"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: photos
+          path: ${{ runner.temp }}/photos
+          retention-days: 1
+          if-no-files-found: ignore
+
+  hozon:
+    needs: satsuei
+    if: needs.satsuei.outputs.photos || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.satsuei.outputs.photos
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.satsuei.outputs.photos
+        with:
+          name: photos
+          path: ${{ runner.temp }}/photos
+      - id: push
+        if: needs.satsuei.outputs.photos
+        run: |
+          python3 .github/scripts/hozon.py "$RUNNER_TEMP/photos"
+          [ -d gakkou ] && [ ! -L gakkou ] || exit 0
+          git add -- gakkou/
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '襖の写真を追加'
+          for attempt in 1 2 3; do
+            if git push; then
+              echo 'done=true' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then git pull --rebase; fi
+          done
+          exit 1
+      - if: github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/main' && steps.push.outputs.done == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo '::warning::Pagesを再公開できませんでした。'
