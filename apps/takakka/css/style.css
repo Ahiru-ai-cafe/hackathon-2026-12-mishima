@@ -1,11 +1,12 @@
 :root {
   --bg: #07090e;
-  --surface: rgba(255, 255, 255, 0.04);
-  --border: rgba(255, 255, 255, 0.10);
+  --surface: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.14);
   --text: #f4f6f8;
-  --muted: rgba(244, 246, 248, 0.58);
-  --accent: #7ce8ff;
-  --sakura: #f5b8c8;
+  --muted: rgba(244, 246, 248, 0.65);
+  --accent: #00f5ff;
+  --sakura: #ff79c6;
+  --gold: #ffe600;
 }
 
 * {
@@ -28,17 +29,34 @@ body.opening-active {
   overflow: hidden;
 }
 
-/* 背景の繊細なオーロラ光 */
+/* コンボ時の微振動シェイク */
+body.shake {
+  animation: microShake 0.18s ease;
+}
+@keyframes microShake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* 背景の動くオーロラ光 */
 .ambient-bg {
   position: fixed;
-  inset: 0;
+  inset: -10%;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.12), transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(245, 184, 200, 0.10), transparent 38%),
-    radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.09), transparent 45%);
-  filter: blur(44px);
+    radial-gradient(circle at 18% 22%, rgba(0, 245, 255, 0.18), transparent 38%),
+    radial-gradient(circle at 82% 28%, rgba(255, 121, 198, 0.16), transparent 36%),
+    radial-gradient(circle at 50% 85%, rgba(255, 230, 0, 0.08), transparent 42%);
+  filter: blur(48px);
+  animation: ambientDrift 10s ease-in-out infinite alternate;
+}
+@keyframes ambientDrift {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.08) translate(2%, -2%); }
 }
 
 .noise-overlay {
@@ -55,12 +73,12 @@ body.opening-active {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #05070b;
+  background: radial-gradient(circle at center, #14182b 0%, #05070b 75%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1);
 }
 #opening.is-done {
   transform: translateY(-100%);
@@ -68,65 +86,76 @@ body.opening-active {
 }
 .opening-inner {
   text-align: center;
-  width: min(360px, 84vw);
+  width: min(380px, 84vw);
 }
 .opening-eyebrow {
   font-size: 0.72rem;
-  letter-spacing: 0.35em;
-  color: var(--muted);
+  letter-spacing: 0.34em;
+  color: var(--accent);
   margin-bottom: 14px;
   text-transform: uppercase;
 }
 .opening-logo {
   font-family: "Cinzel", serif;
-  font-size: clamp(2.8rem, 8vw, 4.2rem);
+  font-size: clamp(3rem, 9vw, 4.8rem);
   font-weight: 700;
   letter-spacing: 0.24em;
   padding-left: 0.24em;
-  color: #fff;
-  margin-bottom: 32px;
+  background: linear-gradient(90deg, #fff, var(--accent), var(--sakura), var(--gold), #fff);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineText 2.8s linear infinite;
+  margin-bottom: 30px;
+}
+@keyframes shineText {
+  to { background-position: 300% center; }
 }
 .opening-line-wrap {
   width: 100%;
-  height: 1px;
+  height: 3px;
   background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
   overflow: hidden;
   margin-bottom: 14px;
+  box-shadow: 0 0 18px rgba(0, 245, 255, 0.28);
 }
 .opening-line {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--sakura));
+  background: linear-gradient(90deg, var(--accent), var(--sakura), var(--gold));
   transition: width 0.08s linear;
 }
 .opening-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 .opening-skip {
-  margin-top: 34px;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: var(--muted);
-  font-size: 0.72rem;
+  margin-top: 32px;
+  background: rgba(0, 245, 255, 0.1);
+  border: 1px solid rgba(0, 245, 255, 0.45);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
   letter-spacing: 0.18em;
-  padding: 8px 22px;
+  padding: 10px 24px;
   border-radius: 999px;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 .opening-skip:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.55);
+  transform: scale(1.06);
+  background: rgba(0, 245, 255, 0.22);
+  box-shadow: 0 0 24px rgba(0, 245, 255, 0.65);
 }
 
-/* 桜吹雪 & 波紋 */
+/* 桜吹雪 & ドパFXキャンバス */
 #sakura-canvas,
-#ripple-canvas {
+#fx-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -134,29 +163,91 @@ body.opening-active {
   pointer-events: none;
 }
 #sakura-canvas { z-index: 2; }
-#ripple-canvas { z-index: 9000; }
+#fx-canvas { z-index: 9000; }
 
 /* カスタムカーソル */
 #cursor-ring {
   position: fixed;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1.5px solid rgba(0, 245, 255, 0.65);
   border-radius: 50%;
   pointer-events: none;
   z-index: 9500;
   transform: translate(-50%, -50%);
-  transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-  mix-blend-mode: difference;
+  transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  box-shadow: 0 0 14px rgba(0, 245, 255, 0.35);
 }
 #cursor-ring.is-hover {
-  width: 56px;
-  height: 56px;
-  border-color: var(--accent);
-  background: rgba(124, 232, 255, 0.08);
+  width: 58px;
+  height: 58px;
+  border-color: var(--sakura);
+  background: rgba(255, 121, 198, 0.12);
+  box-shadow: 0 0 24px rgba(255, 121, 198, 0.55);
 }
 @media (hover: none) {
   #cursor-ring { display: none; }
+}
+
+/* 右上HUD */
+.hud {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9200;
+  background: rgba(10, 14, 24, 0.72);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 10px 14px;
+  text-align: right;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 245, 255, 0.22);
+}
+.hud-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hud-score {
+  font-size: 0.98rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  background: linear-gradient(90deg, var(--gold), var(--sakura), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sound-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, border-color 0.2s;
+}
+.sound-btn:hover {
+  transform: scale(1.1);
+  border-color: var(--accent);
+}
+.hud-combo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--sakura);
+  margin-top: 2px;
+}
+.hud.bump {
+  animation: hudBump 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes hudBump {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15) rotate(-2deg); }
+  100% { transform: scale(1); }
 }
 
 header, main, footer {
@@ -177,25 +268,28 @@ header, main, footer {
   color: var(--accent);
   text-transform: uppercase;
   margin-bottom: 18px;
-  padding: 5px 14px;
-  border: 1px solid rgba(124, 232, 255, 0.28);
+  padding: 5px 16px;
+  border: 1px solid rgba(0, 245, 255, 0.35);
   border-radius: 999px;
-  background: rgba(124, 232, 255, 0.05);
+  background: rgba(0, 245, 255, 0.06);
+  box-shadow: 0 0 18px rgba(0, 245, 255, 0.2);
 }
 .hero h1 {
   font-size: clamp(2.2rem, 6vw, 4.2rem);
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.15;
   margin-bottom: 18px;
-  background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.52) 100%);
+  background: linear-gradient(90deg, #fff 10%, var(--accent) 45%, var(--sakura) 80%, var(--gold));
+  background-size: 250% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  animation: shineText 5s linear infinite;
 }
 .hero p {
   font-size: 0.98rem;
   color: var(--muted);
-  max-width: 540px;
+  max-width: 560px;
   margin: 0 auto;
 }
 
@@ -213,7 +307,7 @@ header, main, footer {
   padding: 10px;
   backdrop-filter: blur(18px);
   margin-bottom: 42px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 28px rgba(0, 245, 255, 0.14);
 }
 #map {
   width: 100%;
@@ -222,22 +316,21 @@ header, main, footer {
   overflow: hidden;
   background: #0d1117;
 }
-/* MapLibreのラスター地図をダーク調に変換 */
 .maplibregl-canvas {
-  filter: invert(100%) hue-rotate(190deg) brightness(86%) contrast(94%) saturate(75%);
+  filter: invert(100%) hue-rotate(190deg) brightness(86%) contrast(94%) saturate(80%);
 }
 .maplibregl-popup-content {
-  background: rgba(12, 16, 24, 0.92);
+  background: rgba(12, 16, 24, 0.94);
   color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(0, 245, 255, 0.35);
   border-radius: 12px;
   padding: 12px 14px;
   backdrop-filter: blur(12px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 245, 255, 0.25);
   font-family: "Noto Sans JP", sans-serif;
 }
 .maplibregl-popup-tip {
-  border-top-color: rgba(12, 16, 24, 0.92);
+  border-top-color: rgba(12, 16, 24, 0.94);
 }
 .maplibregl-popup-close-button {
   color: var(--muted);
@@ -248,7 +341,7 @@ header, main, footer {
   display: inline-block;
   margin-top: 6px;
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 700;
   text-decoration: none;
   font-size: 0.78rem;
 }
@@ -267,36 +360,42 @@ header, main, footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 36px;
 }
 .filter-btn {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.04);
   color: var(--muted);
   border: 1px solid var(--border);
-  padding: 9px 22px;
+  padding: 10px 24px;
   border-radius: 999px;
   cursor: pointer;
-  font-size: 0.84rem;
+  font-size: 0.86rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
-  transition: all 0.25s ease;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .filter-btn:hover {
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px) scale(1.04);
+  border-color: var(--accent);
+  box-shadow: 0 0 18px rgba(0, 245, 255, 0.35);
 }
 .filter-btn.active {
   color: #07090e;
-  background: #fff;
+  background: linear-gradient(90deg, var(--accent), var(--sakura), var(--gold));
+  background-size: 200% auto;
+  animation: shineText 3s linear infinite;
   border-color: #fff;
-  font-weight: 600;
+  box-shadow: 0 0 24px rgba(255, 121, 198, 0.55);
 }
 
-/* カードグリッド */
+/* カードグリッド（3Dチルト＆ホログラム光沢） */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 24px;
+  perspective: 1200px;
 }
 
 .card {
@@ -309,31 +408,37 @@ header, main, footer {
   display: flex;
   flex-direction: column;
   backdrop-filter: blur(16px);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+  transform-style: preserve-3d;
+  transition: transform 0.14s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
 }
+/* ホログラム光沢 */
 .card::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.25s ease;
   background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(124, 232, 255, 0.14),
-    transparent 60%
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.35),
+    rgba(255, 121, 198, 0.22) 28%,
+    rgba(0, 245, 255, 0.18) 52%,
+    transparent 72%
   );
-  z-index: 2;
+  mix-blend-mode: screen;
+  z-index: 4;
 }
 .card:hover::before {
   opacity: 1;
 }
 .card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(124, 232, 255, 0.38);
+  border-color: rgba(255, 121, 198, 0.65);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5), 0 0 28px rgba(255, 121, 198, 0.35);
 }
 .card.selected {
-  border-color: var(--sakura);
+  border-color: var(--gold);
+  box-shadow: 0 0 32px rgba(255, 230, 0, 0.55);
 }
 
 .card-img-wrap {
@@ -346,10 +451,10 @@ header, main, footer {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .card:hover .card-img {
-  transform: scale(1.07);
+  transform: scale(1.08);
 }
 
 .card-body {
@@ -372,7 +477,7 @@ header, main, footer {
   letter-spacing: 0.14em;
   color: var(--accent);
   text-transform: uppercase;
-  font-weight: 600;
+  font-weight: 700;
 }
 .city {
   font-size: 0.74rem;
@@ -380,7 +485,7 @@ header, main, footer {
 }
 .card h2 {
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 8px;
   color: #fff;
 }
@@ -398,23 +503,41 @@ header, main, footer {
   font-size: 0.78rem;
 }
 .focus-hint {
-  color: var(--muted);
+  color: var(--sakura);
+  font-weight: 500;
 }
 .gmap-link {
   color: #fff;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 700;
   transition: color 0.2s;
 }
 .gmap-link:hover {
   color: var(--accent);
 }
 
+/* クリック時のポップ文字 */
+.floating-text {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9800;
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: var(--gold);
+  text-shadow: 0 0 12px var(--sakura), 0 2px 6px rgba(0, 0, 0, 0.7);
+  animation: floatUp 0.85s ease-out forwards;
+}
+@keyframes floatUp {
+  0% { transform: translate(-50%, -50%) scale(0.75); opacity: 1; }
+  35% { transform: translate(-50%, -120%) scale(1.25); opacity: 1; }
+  100% { transform: translate(-50%, -195%) scale(0.9); opacity: 0; }
+}
+
 footer {
   text-align: center;
   padding: 28px 24px 48px;
   font-size: 0.74rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: var(--muted);
   border-top: 1px solid var(--border);
 }

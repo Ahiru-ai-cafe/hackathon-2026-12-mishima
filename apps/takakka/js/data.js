@@ -1,5 +1,5 @@
 // スポット一覧（あとで自分の写真にするなら img を "images/xxx.jpg" に差し替え）
-const SPOTS = [
+window.SPOTS = [
   {
     id: 'jogasaki',
     area: 'east',
