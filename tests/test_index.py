@@ -12,6 +12,9 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links = []
+        self.work_images = []
+        self.work_links = []
+        self.in_work = False
         self.sources = []
         self.scripts = []
         self.in_script = False
@@ -20,6 +23,12 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if tag == "a":
             self.links.append(attrs["href"])
+            self.in_work = "work" in attrs.get("class", "").split()
+            if self.in_work:
+                self.work_links.append(attrs["href"])
+                self.work_images.append([])
+        if self.in_work and tag == "img":
+            self.work_images[-1].append(attrs["src"])
         if "src" in attrs:
             self.sources.append((tag, attrs["src"]))
         if tag == "script":
@@ -30,6 +39,8 @@ class Page(HTMLParser):
             self.scripts.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "a":
+            self.in_work = False
         if tag == "script":
             self.in_script = False
 
@@ -48,6 +59,25 @@ class IndexTests(unittest.TestCase):
         self.assertCountEqual(links, expected)
         for path in links:
             self.assertTrue((ROOT / path).is_file(), path)
+
+    def test_external_works(self):
+        expected = [
+            "https://chiaki940.github.io/tea-website/",
+            "https://akikomlky.github.io/sadou/",
+            "https://numakita-bayashi.github.io/numakita-bayashi/",
+            "https://script.google.com/macros/s/AKfycbyjmsPfNVJ8CWLPcBA5L5HJDs_ZQvzvF4ShVSVV2LtLXSflULyJ8g1AjbbBcLsDhVZE/exec",
+        ]
+        external = [url for url in self.page.work_links
+                    if urlsplit(url).scheme or urlsplit(url).netloc]
+        self.assertEqual(external, expected)
+        for url in external:
+            self.assertEqual(urlsplit(url).scheme, "https", url)
+
+    def test_work_images(self):
+        for href, images in zip(self.page.work_links, self.page.work_images):
+            self.assertTrue(images, href)
+            for src in images:
+                self.assertTrue((ROOT / src).is_file(), src)
 
     def test_duplicates(self):
         for url in self.page.links:
