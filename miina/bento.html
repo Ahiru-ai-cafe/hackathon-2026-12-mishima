@@ -1,0 +1,933 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>お弁当注文管理アプリ</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            background: #f5f7f2;
+            color: #333333;
+            font-family: -apple-system, BlinkMacSystemFont,
+                "Hiragino Sans", "Meiryo", sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #365c40;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        .description {
+            text-align: center;
+            color: #666666;
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        h2 {
+            font-size: 21px;
+            color: #365c40;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .required {
+            color: #b33b3b;
+            font-size: 13px;
+            margin-left: 8px;
+        }
+
+        input,
+        select,
+        textarea {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            min-height: 48px;
+            padding: 12px;
+            border: 1px solid #b9c3b9;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #333333;
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #60976d;
+            outline-offset: 1px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button {
+            min-height: 44px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            width: 100%;
+            background: #41794d;
+            color: #ffffff;
+            font-size: 18px;
+            min-height: 54px;
+        }
+
+        .submit-button:hover {
+            background: #32623c;
+        }
+
+        .cancel-button {
+            width: 100%;
+            background: #e9e9e9;
+            color: #333333;
+            margin-top: 10px;
+        }
+
+        .order-card {
+            border: 1px solid #d8e1d5;
+            border-left: 5px solid #60976d;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 14px;
+            background: #fafcf9;
+            overflow-wrap: anywhere;
+        }
+
+        .order-date {
+            font-size: 14px;
+            color: #666666;
+        }
+
+        .order-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 6px 0;
+        }
+
+        .order-detail {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .order-type {
+            font-size: 17px;
+            min-width: 0;
+        }
+
+        .order-quantity {
+            font-size: 23px;
+            font-weight: bold;
+            color: #365c40;
+        }
+
+        .order-note {
+            font-size: 15px;
+            color: #555555;
+            background: #eef2eb;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .button-group button {
+            flex: 1 1 100px;
+        }
+
+        .edit-button {
+            background: #e2ecdf;
+            color: #365c40;
+        }
+
+        .delete-button {
+            background: #f7e5e5;
+            color: #a12e2e;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #777777;
+            padding: 20px 0;
+        }
+
+        .record-count {
+            color: #666666;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 14px;
+            background: #e6f2e5;
+            color: #285c32;
+            overflow-wrap: anywhere;
+        }
+
+        .message.error {
+            background: #fbe8e8;
+            color: #a12e2e;
+        }
+
+        .storage-note {
+            font-size: 13px;
+            color: #666666;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .order-card {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>お弁当注文管理</h1>
+
+        <p class="description">
+            お弁当の注文を登録・管理できます。
+        </p>
+
+        <!-- 注文入力画面 -->
+
+        <section class="panel" id="formPanel">
+
+            <h2 id="formTitle">注文を入力する</h2>
+
+            <form id="orderForm">
+
+                <div class="form-group">
+                    <label for="orderDate">
+                        お弁当が必要な日
+                        <span class="required">必須</span>
+                    </label>
+
+                    <input
+                        type="date"
+                        id="orderDate"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="customerName">
+                        注文者名
+                        <span class="required">必須</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="customerName"
+                        placeholder="例：山田さん"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="lunchType">
+                        お弁当の種類
+                        <span class="required">必須</span>
+                    </label>
+
+                    <select id="lunchType" required>
+                        <option value="">選択してください</option>
+                        <option value="唐揚げ弁当">唐揚げ弁当</option>
+                        <option value="幕の内弁当">幕の内弁当</option>
+                        <option value="焼き魚弁当">焼き魚弁当</option>
+                        <option value="ハンバーグ弁当">ハンバーグ弁当</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">
+                        個数
+                        <span class="required">必須</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="quantity"
+                        min="1"
+                        max="9999"
+                        step="1"
+                        value="1"
+                        inputmode="numeric"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="note">備考</label>
+
+                    <textarea
+                        id="note"
+                        placeholder="例：ご飯少なめ"
+                        maxlength="500"
+                    ></textarea>
+                </div>
+
+                <button
+                    type="submit"
+                    class="submit-button"
+                    id="submitButton"
+                >
+                    注文を登録する
+                </button>
+
+                <button
+                    type="button"
+                    class="cancel-button"
+                    id="cancelButton"
+                    hidden
+                >
+                    編集をキャンセル
+                </button>
+
+            </form>
+
+            <div
+                id="message"
+                class="message"
+                role="status"
+                aria-live="polite"
+                hidden
+            ></div>
+
+        </section>
+
+        <!-- 注文一覧画面 -->
+
+        <section class="panel">
+
+            <h2>注文一覧</h2>
+
+            <p class="record-count" id="recordCount"></p>
+
+            <div id="orderList"></div>
+
+        </section>
+
+        <p class="storage-note">
+            登録した注文は、このブラウザ内に自動保存されます。
+        </p>
+
+    </main>
+
+    <script>
+        "use strict";
+
+        // データを保存するときに使用する名前
+
+        const STORAGE_KEY = "lunchOrderApp_v1";
+
+        // HTMLの各要素を取得する
+
+        const orderForm = document.getElementById("orderForm");
+        const orderDate = document.getElementById("orderDate");
+        const customerName = document.getElementById("customerName");
+        const lunchType = document.getElementById("lunchType");
+        const quantity = document.getElementById("quantity");
+        const note = document.getElementById("note");
+
+        const formTitle = document.getElementById("formTitle");
+        const submitButton = document.getElementById("submitButton");
+        const cancelButton = document.getElementById("cancelButton");
+        const orderList = document.getElementById("orderList");
+        const recordCount = document.getElementById("recordCount");
+        const message = document.getElementById("message");
+
+        // 注文データと編集中の注文ID
+
+        let orders = [];
+        let editingId = null;
+        let storageReadFailed = false;
+
+        // 今日の日付を取得する
+
+        function getToday() {
+            const today = new Date();
+
+            const year = today.getFullYear();
+
+            const month = String(
+                today.getMonth() + 1
+            ).padStart(2, "0");
+
+            const day = String(
+                today.getDate()
+            ).padStart(2, "0");
+
+            return year + "-" + month + "-" + day;
+        }
+
+        // 注文ごとに固有のIDを作る
+
+        function createId() {
+            let id;
+
+            do {
+                id = Date.now().toString(36)
+                    + "-"
+                    + Math.random().toString(36).slice(2);
+            } while (
+                orders.some(function (order) {
+                    return order.id === id;
+                })
+            );
+
+            return id;
+        }
+
+        // 日付を日本語の表示に変換する
+
+        function formatDate(dateString) {
+            const parts = dateString.split("-");
+
+            return parts[0] + "年"
+                + Number(parts[1]) + "月"
+                + Number(parts[2]) + "日";
+        }
+
+        // メッセージを表示する
+
+        function showMessage(text, isError = false) {
+            message.textContent = text;
+            message.classList.toggle("error", isError);
+            message.hidden = false;
+        }
+
+        // メッセージを消す
+
+        function clearMessage() {
+            message.textContent = "";
+            message.hidden = true;
+        }
+
+        // 保存データの形式を確認する
+
+        function isValidOrder(order) {
+            return order !== null
+                && typeof order === "object"
+                && typeof order.id === "string"
+                && typeof order.date === "string"
+                && /^\d{4}-\d{2}-\d{2}$/.test(order.date)
+                && typeof order.name === "string"
+                && typeof order.type === "string"
+                && Number.isInteger(order.quantity)
+                && order.quantity >= 1
+                && order.quantity <= 9999
+                && typeof order.note === "string";
+        }
+
+        // ブラウザに保存されたデータを読み込む
+
+        function loadOrders() {
+            try {
+                const savedData = localStorage.getItem(
+                    STORAGE_KEY
+                );
+
+                if (savedData === null) {
+                    orders = [];
+                    return;
+                }
+
+                const parsedData = JSON.parse(savedData);
+
+                if (
+                    !Array.isArray(parsedData)
+                    || !parsedData.every(isValidOrder)
+                ) {
+                    throw new Error("保存データの形式が異なります");
+                }
+
+                const ids = parsedData.map(function (order) {
+                    return order.id;
+                });
+
+                if (new Set(ids).size !== ids.length) {
+                    throw new Error("注文IDが重複しています");
+                }
+
+                orders = parsedData;
+
+            } catch (error) {
+                orders = [];
+                storageReadFailed = true;
+
+                showMessage(
+                    "保存データを読み込めませんでした。"
+                    + "既存データを保護するため、登録や変更を停止しています。",
+                    true
+                );
+            }
+        }
+
+        // 注文データをブラウザに保存する
+
+        function saveOrders(newOrders) {
+            if (storageReadFailed) {
+                showMessage(
+                    "保存データを読み込めないため、変更できません。",
+                    true
+                );
+
+                return false;
+            }
+
+            try {
+                localStorage.setItem(
+                    STORAGE_KEY,
+                    JSON.stringify(newOrders)
+                );
+
+                orders = newOrders;
+
+                return true;
+
+            } catch (error) {
+                showMessage(
+                    "データを保存できませんでした。"
+                    + "ブラウザの保存設定を確認してください。",
+                    true
+                );
+
+                return false;
+            }
+        }
+
+        // 入力フォームを初期状態に戻す
+
+        function resetForm() {
+            orderForm.reset();
+
+            orderDate.value = getToday();
+            quantity.value = "1";
+
+            editingId = null;
+
+            formTitle.textContent = "注文を入力する";
+            submitButton.textContent = "注文を登録する";
+
+            cancelButton.hidden = true;
+        }
+
+        // 文字を安全に表示するための関数
+
+        function createTextElement(tagName, className, text) {
+            const element = document.createElement(tagName);
+
+            element.className = className;
+            element.textContent = text;
+
+            return element;
+        }
+
+        // 注文一覧を表示する
+
+        function renderOrders() {
+
+            // 現在の一覧表示を消す
+
+            orderList.replaceChildren();
+
+            recordCount.textContent =
+                "登録件数：" + orders.length + "件";
+
+            // 注文がない場合
+
+            if (orders.length === 0) {
+                const emptyMessage = createTextElement(
+                    "p",
+                    "empty-message",
+                    "表示できる注文はありません。"
+                );
+
+                orderList.appendChild(emptyMessage);
+                return;
+            }
+
+            // 日付の早い順に並べる
+
+            const sortedOrders = [...orders].sort(
+                function (a, b) {
+                    return a.date.localeCompare(b.date);
+                }
+            );
+
+            // 注文を1件ずつ表示する
+
+            sortedOrders.forEach(function (order) {
+
+                const card = document.createElement("article");
+                card.className = "order-card";
+
+                const dateElement = createTextElement(
+                    "div",
+                    "order-date",
+                    formatDate(order.date)
+                );
+
+                const nameElement = createTextElement(
+                    "div",
+                    "order-name",
+                    order.name
+                );
+
+                const detailElement =
+                    document.createElement("div");
+
+                detailElement.className = "order-detail";
+
+                const typeElement = createTextElement(
+                    "span",
+                    "order-type",
+                    order.type
+                );
+
+                const quantityElement = createTextElement(
+                    "span",
+                    "order-quantity",
+                    order.quantity + "個"
+                );
+
+                detailElement.appendChild(typeElement);
+                detailElement.appendChild(quantityElement);
+
+                card.appendChild(dateElement);
+                card.appendChild(nameElement);
+                card.appendChild(detailElement);
+
+                // 備考が入力されている場合だけ表示する
+
+                if (order.note !== "") {
+                    const noteElement = createTextElement(
+                        "div",
+                        "order-note",
+                        "備考：" + order.note
+                    );
+
+                    card.appendChild(noteElement);
+                }
+
+                // 編集ボタンと削除ボタン
+
+                const buttonGroup =
+                    document.createElement("div");
+
+                buttonGroup.className = "button-group";
+
+                const editButton =
+                    document.createElement("button");
+
+                editButton.type = "button";
+                editButton.className = "edit-button";
+                editButton.textContent = "編集";
+
+                editButton.addEventListener(
+                    "click",
+                    function () {
+                        editOrder(order.id);
+                    }
+                );
+
+                const deleteButton =
+                    document.createElement("button");
+
+                deleteButton.type = "button";
+                deleteButton.className = "delete-button";
+                deleteButton.textContent = "削除";
+
+                deleteButton.addEventListener(
+                    "click",
+                    function () {
+                        deleteOrder(order.id);
+                    }
+                );
+
+                buttonGroup.appendChild(editButton);
+                buttonGroup.appendChild(deleteButton);
+
+                card.appendChild(buttonGroup);
+
+                orderList.appendChild(card);
+            });
+        }
+
+        // 注文を登録・更新する
+
+        orderForm.addEventListener(
+            "submit",
+            function (event) {
+
+                event.preventDefault();
+
+                clearMessage();
+
+                const nameValue = customerName.value.trim();
+                const quantityValue = Number(quantity.value);
+
+                // 入力内容を確認する
+
+                if (
+                    orderDate.value === ""
+                    || nameValue === ""
+                    || lunchType.value === ""
+                ) {
+                    showMessage(
+                        "必須項目をすべて入力してください。",
+                        true
+                    );
+
+                    return;
+                }
+
+                if (
+                    !Number.isInteger(quantityValue)
+                    || quantityValue < 1
+                    || quantityValue > 9999
+                ) {
+                    showMessage(
+                        "個数は1～9999の整数で入力してください。",
+                        true
+                    );
+
+                    return;
+                }
+
+                // 注文データを作る
+
+                const orderData = {
+                    id: editingId === null
+                        ? createId()
+                        : editingId,
+
+                    date: orderDate.value,
+                    name: nameValue,
+                    type: lunchType.value,
+                    quantity: quantityValue,
+                    note: note.value.trim()
+                };
+
+                const isEditing = editingId !== null;
+
+                let newOrders;
+
+                if (isEditing) {
+
+                    // 編集の場合は既存の注文を更新する
+
+                    newOrders = orders.map(
+                        function (order) {
+                            if (order.id === editingId) {
+                                return orderData;
+                            }
+
+                            return order;
+                        }
+                    );
+
+                } else {
+
+                    // 新規登録の場合は注文を追加する
+
+                    newOrders = [...orders, orderData];
+                }
+
+                // 保存に成功した場合だけ画面を更新する
+
+                if (!saveOrders(newOrders)) {
+                    return;
+                }
+
+                renderOrders();
+                resetForm();
+
+                if (isEditing) {
+                    showMessage("注文内容を更新しました。");
+                } else {
+                    showMessage("注文を登録しました。");
+                }
+            }
+        );
+
+        // 注文を編集する
+
+        function editOrder(id) {
+
+            const order = orders.find(
+                function (item) {
+                    return item.id === id;
+                }
+            );
+
+            if (!order) {
+                return;
+            }
+
+            editingId = id;
+
+            orderDate.value = order.date;
+            customerName.value = order.name;
+            lunchType.value = order.type;
+            quantity.value = order.quantity;
+            note.value = order.note;
+
+            formTitle.textContent = "注文内容を編集する";
+            submitButton.textContent = "変更を保存する";
+
+            cancelButton.hidden = false;
+
+            clearMessage();
+
+            document.getElementById("formPanel").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+        // 注文を削除する
+
+        function deleteOrder(id) {
+
+            const order = orders.find(
+                function (item) {
+                    return item.id === id;
+                }
+            );
+
+            if (!order) {
+                return;
+            }
+
+            const confirmed = window.confirm(
+                order.name + "の注文を削除しますか？\n"
+                + order.type + "：" + order.quantity + "個"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            const newOrders = orders.filter(
+                function (item) {
+                    return item.id !== id;
+                }
+            );
+
+            if (!saveOrders(newOrders)) {
+                return;
+            }
+
+            if (editingId === id) {
+                resetForm();
+            }
+
+            renderOrders();
+
+            showMessage("注文を削除しました。");
+        }
+
+        // 編集をキャンセルする
+
+        cancelButton.addEventListener(
+            "click",
+            function () {
+                resetForm();
+                clearMessage();
+            }
+        );
+
+        // アプリを起動する
+
+        resetForm();
+        loadOrders();
+        renderOrders();
+
+    </script>
+
+</body>
+</html>
