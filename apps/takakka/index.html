@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>伊豆観光ガイド（地図・桜吹雪つき）</title>
+  <title>✨伊豆観光ガイド MAX✨</title>
   <!-- 地図表示用の無料ライブラリ（Leaflet）を読み込み -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
@@ -12,175 +12,481 @@
       margin: 0;
       padding: 0;
     }
+
     body {
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      background-color: #fdf6f8;
-      color: #333;
+      color: #fff;
       line-height: 1.6;
-      position: relative;
+      min-height: 100vh;
       overflow-x: hidden;
+      background: linear-gradient(-45deg, #1b0a3c, #0c2d57, #3c096c, #005f73, #7b2cbf);
+      background-size: 400% 400%;
+      animation: auroraBg 12s ease infinite;
+      cursor: crosshair;
     }
-    /* 桜吹雪のキャンバス（ページの後ろに固定・操作を邪魔しない） */
+
+    @keyframes auroraBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* オープニング中は裏側をスクロールさせない */
+    body.opening-active {
+      overflow: hidden;
+    }
+
+    /* ---- ウッキウキのオープニングスクリーン ---- */
+    #opening-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, #7b2cbf 0%, #3c096c 40%, #10002b 100%);
+      overflow: hidden;
+      transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.7s ease;
+    }
+
+    /* 背景でグルグル回る放射光（サンバースト） */
+    #opening-screen::before {
+      content: "";
+      position: absolute;
+      width: 200vmax;
+      height: 200vmax;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 230, 0, 0.10) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      animation: spinRays 18s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spinRays {
+      to { transform: rotate(360deg); }
+    }
+
+    #opening-screen.hide {
+      opacity: 0;
+      transform: scale(1.25);
+      pointer-events: none;
+    }
+
+    .opening-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+    }
+
+    .opening-emoji {
+      font-size: clamp(3rem, 8vw, 4.5rem);
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: bounceHappy 0.9s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 18px rgba(255, 230, 0, 0.75));
+    }
+    @keyframes bounceHappy {
+      0% { transform: translateY(0) scale(1) rotate(-6deg); }
+      100% { transform: translateY(-18px) scale(1.12) rotate(6deg); }
+    }
+
+    .opening-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #ff6bd6, #ffe600);
+      color: #1b0a3c;
+      font-weight: 900;
+      font-size: 0.9rem;
+      padding: 6px 18px;
+      border-radius: 999px;
+      letter-spacing: 0.12em;
+      margin-bottom: 16px;
+      box-shadow: 0 0 22px rgba(255, 107, 214, 0.75);
+      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .opening-title {
+      font-size: clamp(2.2rem, 7vw, 4rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #ffe600, #ff79c6, #50fa7b, #00f5ff, #ffe600);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineText 2.5s linear infinite, popIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      filter: drop-shadow(0 0 24px rgba(255, 121, 198, 0.7));
+    }
+
+    .opening-sub {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 28px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ローディングバー */
+    .opening-bar-wrap {
+      width: min(360px, 85vw);
+      height: 18px;
+      margin: 0 auto 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.4);
+    }
+    .opening-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff79c6, #ffe600, #50fa7b, #00f5ff);
+      background-size: 200% auto;
+      animation: shineText 1.2s linear infinite;
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .opening-percent {
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ffe600;
+      text-shadow: 0 0 12px rgba(255, 230, 0, 0.8);
+      margin-bottom: 22px;
+    }
+
+    .opening-start-btn {
+      background: linear-gradient(90deg, #ffe600, #ff79c6, #00f5ff);
+      background-size: 200% auto;
+      animation: shineText 2s linear infinite;
+      color: #1b0a3c;
+      border: 3px solid #fff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 12px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 230, 0, 0.75);
+      transition: transform 0.2s;
+    }
+    .opening-start-btn:hover {
+      transform: scale(1.1) rotate(-2deg);
+    }
+
+    /* 背景キャンバス（桜吹雪） */
     #sakura-canvas {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 0;
     }
-    /* 本文やヘッダーを花びらより前に出す */
+
+    /* 前面キャンバス（ポインタのキラキラ＆クリック爆発） */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25000;
+    }
+
+    /* マウスに追従する光のオーラ */
+    #cursor-glow {
+      position: fixed;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255, 119, 255, 0.28), rgba(0, 245, 255, 0.12) 45%, transparent 70%);
+      mix-blend-mode: screen;
+    }
+
     header, main, footer {
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
+
+    /* 右上のスコア＆コンボ表示 */
+    .hud {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 1000;
+      background: rgba(15, 10, 40, 0.65);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      padding: 8px 16px;
+      text-align: right;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.4);
+      pointer-events: none;
+    }
+    .hud-score {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #ffe600, #ff6bd6, #00f5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hud-combo {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #ffd6e0;
+    }
+    .hud.bump {
+      animation: hudBump 0.25s ease;
+    }
+    @keyframes hudBump {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.18) rotate(-2deg); }
+      100% { transform: scale(1); }
+    }
+
     header {
-      background: linear-gradient(135deg, rgba(30, 96, 145, 0.85), rgba(82, 182, 154, 0.85)),
-                  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300'%3E%3Crect fill='%231e6091' width='1200' height='300'/%3E%3Cpath fill='%23184e77' d='M0,220 Q300,150 600,220 T1200,220 L1200,300 L0,300 Z'/%3E%3Cpath fill='%2352b69a' opacity='0.4' d='M0,250 Q300,200 600,250 T1200,250 L1200,300 L0,300 Z'/%3E%3C/svg%3E");
-      background-size: cover;
-      background-position: center;
-      color: #fff;
       text-align: center;
-      padding: 44px 20px;
+      padding: 52px 20px 30px;
     }
+
     header h1 {
-      font-size: 2rem;
-      margin-bottom: 6px;
-      letter-spacing: 0.08em;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      background: linear-gradient(90deg, #ff79c6, #ffe66d, #50fa7b, #00f5ff, #ff79c6);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineText 3.5s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(255, 121, 198, 0.65));
+      margin-bottom: 10px;
     }
+
+    @keyframes shineText {
+      to { background-position: 300% center; }
+    }
+
     header p {
-      font-size: 0.95rem;
-      opacity: 0.95;
+      font-size: 0.98rem;
+      color: #f8f8f2;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     }
+
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 24px 16px;
+      padding: 16px 16px 40px;
     }
-    /* 地図エリア */
+
     .map-section {
-      background: rgba(255, 255, 255, 0.92);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      margin-bottom: 24px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 0 25px rgba(0, 245, 255, 0.25);
+      margin-bottom: 28px;
+      transition: box-shadow 0.3s;
+    }
+    .map-section:hover {
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 38px rgba(255, 119, 255, 0.45);
     }
     #map {
       width: 100%;
       height: 360px;
-      border-radius: 8px;
+      border-radius: 14px;
       z-index: 1;
     }
     .map-note {
       font-size: 0.8rem;
-      color: #666;
+      color: rgba(255, 255, 255, 0.85);
       margin-top: 8px;
       text-align: right;
     }
+
     .filter-buttons {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 28px;
     }
     .filter-btn {
-      background-color: rgba(255, 255, 255, 0.95);
-      color: #1e6091;
-      border: 1px solid #1e6091;
-      padding: 8px 20px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      transition: all 0.2s;
-    }
-    .filter-btn:hover,
-    .filter-btn.active {
-      background-color: #1e6091;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
     }
+    .filter-btn:hover {
+      transform: translateY(-3px) scale(1.06);
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.8);
+      border-color: #00f5ff;
+    }
+    .filter-btn.active {
+      background: linear-gradient(90deg, #ff6bd6, #7b2cbf, #00f5ff);
+      background-size: 200% auto;
+      animation: shineText 2.5s linear infinite;
+      border-color: #fff;
+      box-shadow: 0 0 26px rgba(255, 107, 214, 0.85);
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 26px;
+      perspective: 1200px;
     }
+
     .card {
-      background-color: rgba(255, 255, 255, 0.95);
-      border-radius: 12px;
+      position: relative;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-      border: 2px solid transparent;
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out, box-shadow 0.25s, border-color 0.25s;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.25s;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 119, 255, 0.25) 25%,
+        rgba(0, 245, 255, 0.2) 50%,
+        transparent 75%
+      );
+      mix-blend-mode: overlay;
+    }
+    .card:hover::before {
+      opacity: 1;
     }
     .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      border-color: #ff99e6;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), 0 0 32px rgba(255, 107, 214, 0.65);
     }
     .card.selected {
-      border-color: #1e6091;
-      background-color: #f0f8ff;
+      border-color: #ffe600;
+      box-shadow: 0 0 35px rgba(255, 230, 0, 0.85), 0 16px 40px rgba(0, 0, 0, 0.45);
     }
+
     .card-img {
       width: 100%;
-      height: 160px;
+      height: 165px;
       object-fit: cover;
       display: block;
-      background-color: #d9edf7;
+      transition: transform 0.35s ease;
     }
+    .card:hover .card-img {
+      transform: scale(1.07);
+    }
+
     .card-body {
-      padding: 16px 18px 18px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       flex-grow: 1;
+      position: relative;
+      z-index: 2;
     }
     .badge {
       display: inline-block;
       font-size: 0.75rem;
-      padding: 3px 10px;
-      border-radius: 12px;
-      background-color: #e0f2f1;
-      color: #00695c;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff79c6, #bd93f9);
+      color: #fff;
       margin-bottom: 8px;
       width: fit-content;
-      font-weight: bold;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(255, 121, 198, 0.6);
     }
     .card h2 {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       margin-bottom: 6px;
-      color: #1e6091;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     }
     .card p {
       font-size: 0.88rem;
-      color: #555;
-      margin-bottom: 12px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 14px;
     }
     .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.8rem;
-      color: #777;
-      border-top: 1px solid #eee;
+      color: rgba(255, 255, 255, 0.8);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
       padding-top: 10px;
     }
     .gmap-link {
       display: inline-block;
-      color: #fff;
-      background-color: #1e6091;
+      color: #111;
+      background: linear-gradient(90deg, #ffe600, #00f5ff);
       text-decoration: none;
-      padding: 4px 10px;
-      border-radius: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
       font-size: 0.78rem;
-      transition: background-color 0.2s;
+      font-weight: 800;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
     .gmap-link:hover {
-      background-color: #154569;
+      transform: scale(1.1);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.9);
     }
+
+    .floating-text {
+      position: fixed;
+      pointer-events: none;
+      z-index: 30000;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: #ffe600;
+      text-shadow: 0 0 10px #ff6bd6, 0 2px 6px rgba(0, 0, 0, 0.6);
+      animation: floatUp 0.9s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
+      40% { transform: translate(-50%, -110%) scale(1.25); opacity: 1; }
+      100% { transform: translate(-50%, -180%) scale(0.9); opacity: 0; }
+    }
+
     .popup-btn {
       display: inline-block;
       margin-top: 6px;
@@ -189,22 +495,44 @@
       text-decoration: none;
       font-size: 0.82rem;
     }
+
     footer {
       text-align: center;
       padding: 28px 16px;
-      font-size: 0.8rem;
-      color: #777;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.75);
     }
   </style>
 </head>
-<body>
+<body class="opening-active">
 
-  <!-- 桜吹雪を描くためのキャンバス -->
+  <!-- ウッキウキのオープニングスクリーン -->
+  <div id="opening-screen">
+    <div class="opening-content">
+      <div class="opening-emoji">🌸🏖️♨️</div><br>
+      <div class="opening-badge">★ WELCOME TO IZU ★</div>
+      <div class="opening-title">伊豆観光ガイド<br>MAX EDITION</div>
+      <p class="opening-sub">海！山！温泉！キラキラの伊豆旅へ出発だー！</p>
+      <div class="opening-bar-wrap">
+        <div class="opening-bar" id="opening-bar"></div>
+      </div>
+      <div class="opening-percent" id="opening-percent">0%</div>
+      <button class="opening-start-btn" id="opening-start-btn">🚀 今すぐ出発！</button>
+    </div>
+  </div>
+
   <canvas id="sakura-canvas"></canvas>
+  <div id="cursor-glow"></div>
+  <canvas id="fx-canvas"></canvas>
+
+  <div class="hud" id="hud">
+    <div class="hud-score" id="hud-score">SPARKLE 0</div>
+    <div class="hud-combo" id="hud-combo">CLICK & HOVER!</div>
+  </div>
 
   <header>
-    <h1>伊豆観光ガイド</h1>
-    <p>地図のピンか下のカードを押すと、そのスポットにフォーカスするよ</p>
+    <h1>✨ 伊豆観光ガイド MAX ✨</h1>
+    <p>ポインタを動かすだけでキラキラ＆クリックで花火が出るよ。地図のピンもカードも全部ポチってみて！</p>
   </header>
 
   <main class="container">
@@ -214,24 +542,23 @@
     </section>
 
     <div class="filter-buttons">
-      <button class="filter-btn active" onclick="filterSpots('all', this)">すべて</button>
-      <button class="filter-btn" onclick="filterSpots('east', this)">東伊豆</button>
-      <button class="filter-btn" onclick="filterSpots('west', this)">西伊豆</button>
-      <button class="filter-btn" onclick="filterSpots('middle', this)">中伊豆</button>
-      <button class="filter-btn" onclick="filterSpots('south', this)">南伊豆</button>
+      <button class="filter-btn active" onclick="filterSpots('all', this)">🌟 すべて</button>
+      <button class="filter-btn" onclick="filterSpots('east', this)">🌊 東伊豆</button>
+      <button class="filter-btn" onclick="filterSpots('west', this)">🌅 西伊豆</button>
+      <button class="filter-btn" onclick="filterSpots('middle', this)">🎋 中伊豆</button>
+      <button class="filter-btn" onclick="filterSpots('south', this)">🏖️ 南伊豆</button>
     </div>
 
     <div class="grid" id="spot-list"></div>
   </main>
 
   <footer>
-    <p>&copy; 伊豆観光ガイド</p>
+    <p>&copy; 伊豆観光ガイド MAX EDITION</p>
   </footer>
 
   <!-- LeafletのJavaScriptを読み込み -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // スポットのデータ（緯度・経度つき）
     const spots = [
       {
         id: 'jogasaki',
@@ -301,7 +628,41 @@
       }
     ];
 
-    // 地図の初期化（国土地理院の淡色地図を使用）
+    // ---- スコア＆コンボ ----
+    let score = 0;
+    let combo = 0;
+    let comboTimer = null;
+    const hud = document.getElementById('hud');
+    const hudScore = document.getElementById('hud-score');
+    const hudCombo = document.getElementById('hud-combo');
+
+    function addScore(points, x, y, label) {
+      combo++;
+      score += points * Math.min(combo, 10);
+      hudScore.textContent = `SPARKLE ${score.toLocaleString()}`;
+      hudCombo.textContent = combo >= 2 ? `🔥 ${combo} COMBO!` : '✨ NICE!';
+      hud.classList.remove('bump');
+      void hud.offsetWidth;
+      hud.classList.add('bump');
+
+      clearTimeout(comboTimer);
+      comboTimer = setTimeout(() => {
+        combo = 0;
+        hudCombo.textContent = 'CLICK & HOVER!';
+      }, 2200);
+
+      if (x !== undefined && y !== undefined) {
+        const el = document.createElement('div');
+        el.className = 'floating-text';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.textContent = label || `+${points}`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+    }
+
+    // ---- 地図の初期化（国土地理院タイル） ----
     const map = L.map('map').setView([34.82, 138.94], 10);
     L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
       attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'
@@ -310,7 +671,6 @@
     const markers = {};
     const spotListEl = document.getElementById('spot-list');
 
-    // カードと地図ピンを生成
     spots.forEach(spot => {
       const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`;
 
@@ -320,7 +680,11 @@
         <span>${spot.areaLabel}（${spot.city}）</span><br>
         <a class="popup-btn" href="${gmapUrl}" target="_blank" rel="noopener">Googleマップで開く →</a>
       `);
-      marker.on('click', () => highlightCard(spot.id));
+      marker.on('click', (e) => {
+        highlightCard(spot.id);
+        addScore(150, e.originalEvent.clientX, e.originalEvent.clientY, '📍 +150!');
+        spawnBurst(e.originalEvent.clientX, e.originalEvent.clientY, 26);
+      });
       markers[spot.id] = marker;
 
       const card = document.createElement('article');
@@ -341,7 +705,25 @@
           </div>
         </div>
       `;
-      card.addEventListener('click', () => selectSpot(spot.id));
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rx = ((y / rect.height) - 0.5) * -14;
+        const ry = ((x / rect.width) - 0.5) * 14;
+        card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
+        card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+        card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+      card.addEventListener('click', (e) => {
+        selectSpot(spot.id);
+        addScore(100, e.clientX, e.clientY, '✨ +100!');
+      });
+
       spotListEl.appendChild(card);
     });
 
@@ -383,28 +765,29 @@
     }
 
     // ---- 桜吹雪のアニメーション ----
-    const canvas = document.getElementById('sakura-canvas');
-    const ctx = canvas.getContext('2d');
-    let width, height;
+    const sakuraCanvas = document.getElementById('sakura-canvas');
+    const sCtx = sakuraCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fCtx = fxCanvas.getContext('2d');
+    const glow = document.getElementById('cursor-glow');
 
-    function resizeCanvas() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+    let W, H;
+    function resize() {
+      W = sakuraCanvas.width = fxCanvas.width = window.innerWidth;
+      H = sakuraCanvas.height = fxCanvas.height = window.innerHeight;
     }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+    window.addEventListener('resize', resize);
+    resize();
 
-    const petalCount = 45; // 花びらの数（増やしたければここを大きくする）
-    const colors = ['#ffb7c5', '#ffc6d0', '#ffd6e0', '#ffe3ea'];
+    const petalColors = ['#ffb7c5', '#ffc6d0', '#ffd6e0', '#ff85c0'];
     const petals = [];
-
-    function createPetal(initial = false) {
+    function createPetal(init = false) {
       return {
-        x: Math.random() * width,
-        y: initial ? Math.random() * height : -20,
+        x: Math.random() * W,
+        y: init ? Math.random() * H : -20,
         size: 6 + Math.random() * 8,
         speedY: 0.7 + Math.random() * 1.1,
-        speedX: -0.5 + Math.random() * 1.2,
+        speedX: -0.4 + Math.random() * 1.1,
         swayAmp: 0.4 + Math.random() * 0.8,
         swaySpeed: 0.015 + Math.random() * 0.02,
         angle: Math.random() * Math.PI * 2,
@@ -412,32 +795,13 @@
         tilt: Math.random() * Math.PI * 2,
         tiltSpeed: 0.02 + Math.random() * 0.03,
         phase: Math.random() * Math.PI * 2,
-        color: colors[Math.floor(Math.random() * colors.length)]
+        color: petalColors[Math.floor(Math.random() * petalColors.length)]
       };
     }
-
-    for (let i = 0; i < petalCount; i++) {
-      petals.push(createPetal(true));
-    }
-
-    function drawPetal(p) {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.angle);
-      // クルッと裏返るような立体感
-      ctx.scale(1, Math.cos(p.tilt));
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-p.size, -p.size * 0.6, -p.size * 0.7, p.size * 1.2, 0, p.size);
-      ctx.bezierCurveTo(p.size * 0.7, p.size * 1.2, p.size, -p.size * 0.6, 0, 0);
-      ctx.fill();
-      ctx.restore();
-    }
+    for (let i = 0; i < 48; i++) petals.push(createPetal(true));
 
     function animateSakura() {
-      ctx.clearRect(0, 0, width, height);
+      sCtx.clearRect(0, 0, W, H);
       petals.forEach((p, i) => {
         p.phase += p.swaySpeed;
         p.x += p.speedX + Math.sin(p.phase) * p.swayAmp;
@@ -445,17 +809,190 @@
         p.angle += p.spinSpeed;
         p.tilt += p.tiltSpeed;
 
-        drawPetal(p);
+        sCtx.save();
+        sCtx.translate(p.x, p.y);
+        sCtx.rotate(p.angle);
+        sCtx.scale(1, Math.cos(p.tilt));
+        sCtx.fillStyle = p.color;
+        sCtx.globalAlpha = 0.85;
+        sCtx.beginPath();
+        sCtx.moveTo(0, 0);
+        sCtx.bezierCurveTo(-p.size, -p.size * 0.6, -p.size * 0.7, p.size * 1.2, 0, p.size);
+        sCtx.bezierCurveTo(p.size * 0.7, p.size * 1.2, p.size, -p.size * 0.6, 0, 0);
+        sCtx.fill();
+        sCtx.restore();
 
-        // 画面の外に出たら上から出し直す
-        if (p.y > height + 20 || p.x > width + 30 || p.x < -30) {
-          petals[i] = createPetal(false);
-        }
+        if (p.y > H + 20 || p.x > W + 30 || p.x < -30) petals[i] = createPetal(false);
       });
       requestAnimationFrame(animateSakura);
     }
-
     animateSakura();
+
+    // ---- ドパガキFX（キラキラトレイル＆クリック爆発＆衝撃波） ----
+    const fxColors = ['#ff79c6', '#ffe600', '#00f5ff', '#50fa7b', '#ffffff', '#ff99c8'];
+    const particles = [];
+    const rings = [];
+
+    function drawStar(ctx, x, y, r, color, alpha, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        ctx.lineTo(0, -r);
+        ctx.lineTo(r * 0.28, -r * 0.28);
+        ctx.rotate(Math.PI / 2);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function spawnSparkle(x, y) {
+      particles.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 1.8,
+        vy: -0.5 - Math.random() * 1.8,
+        r: 4 + Math.random() * 6,
+        alpha: 1,
+        decay: 0.028 + Math.random() * 0.02,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.15,
+        color: fxColors[Math.floor(Math.random() * fxColors.length)]
+      });
+    }
+
+    function spawnBurst(x, y, count = 22) {
+      rings.push({ x, y, r: 6, alpha: 0.9, color: fxColors[Math.floor(Math.random() * fxColors.length)] });
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+        const speed = 2.5 + Math.random() * 5.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 5 + Math.random() * 8,
+          alpha: 1,
+          decay: 0.02 + Math.random() * 0.015,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: fxColors[Math.floor(Math.random() * fxColors.length)]
+        });
+      }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      glow.style.left = `${e.clientX}px`;
+      glow.style.top = `${e.clientY}px`;
+      spawnSparkle(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('click', (e) => {
+      spawnBurst(e.clientX, e.clientY, 22);
+      if (!e.target.closest('.card') && !e.target.closest('.filter-btn') && !e.target.closest('#opening-start-btn')) {
+        addScore(20, e.clientX, e.clientY, '💥 +20');
+      }
+    });
+
+    function animateFx() {
+      fCtx.clearRect(0, 0, W, H);
+
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const ring = rings[i];
+        ring.r += 5.5;
+        ring.alpha -= 0.04;
+        if (ring.alpha <= 0) {
+          rings.splice(i, 1);
+          continue;
+        }
+        fCtx.save();
+        fCtx.globalAlpha = ring.alpha;
+        fCtx.strokeStyle = ring.color;
+        fCtx.lineWidth = 3;
+        fCtx.shadowColor = ring.color;
+        fCtx.shadowBlur = 12;
+        fCtx.beginPath();
+        fCtx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+        fCtx.stroke();
+        fCtx.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.rot += p.vrot;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        drawStar(fCtx, p.x, p.y, p.r, p.color, p.alpha, p.rot);
+      }
+
+      requestAnimationFrame(animateFx);
+    }
+    animateFx();
+
+    // ---- オープニングスクリーンの制御 ----
+    const openingScreen = document.getElementById('opening-screen');
+    const openingBar = document.getElementById('opening-bar');
+    const openingPercent = document.getElementById('opening-percent');
+    const openingStartBtn = document.getElementById('opening-start-btn');
+
+    let progress = 0;
+    let openingClosed = false;
+
+    function finishOpening() {
+      if (openingClosed) return;
+      openingClosed = true;
+      openingScreen.classList.add('hide');
+      document.body.classList.remove('opening-active');
+
+      // 画面が開いた瞬間にド派手な花火を3発！
+      spawnBurst(W * 0.25, H * 0.35, 28);
+      spawnBurst(W * 0.5, H * 0.45, 36);
+      spawnBurst(W * 0.75, H * 0.35, 28);
+      addScore(500, W * 0.5, H * 0.38, '🎉 WELCOME! +500');
+
+      // 地図のサイズを再計算して表示崩れを防ぐ
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 300);
+      setTimeout(() => {
+        openingScreen.style.display = 'none';
+      }, 850);
+    }
+
+    const loadTimer = setInterval(() => {
+      if (openingClosed) {
+        clearInterval(loadTimer);
+        return;
+      }
+      progress += 4 + Math.random() * 5;
+      if (progress >= 100) {
+        progress = 100;
+        openingBar.style.width = '100%';
+        openingPercent.textContent = '100% READY!!';
+        clearInterval(loadTimer);
+        setTimeout(finishOpening, 420);
+      } else {
+        openingBar.style.width = `${progress}%`;
+        openingPercent.textContent = `${Math.floor(progress)}%`;
+      }
+    }, 65);
+
+    openingStartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      finishOpening();
+    });
   </script>
 
 </body>
