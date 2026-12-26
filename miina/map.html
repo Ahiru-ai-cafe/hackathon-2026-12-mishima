@@ -1,0 +1,956 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>訪問ルート作成アプリ</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px 12px;
+    font-family: sans-serif;
+    background: #f0f5f3;
+    color: #263b34;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+h1 {
+    font-size: 26px;
+    text-align: center;
+    color: #246b53;
+}
+
+h2 {
+    font-size: 20px;
+    margin-top: 0;
+}
+
+.description {
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input,
+textarea {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bccbc4;
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #fff;
+}
+
+textarea {
+    min-height: 220px;
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+    outline: 2px solid #419c7c;
+}
+
+.help {
+    font-size: 13px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.primary {
+    background: #278362;
+    color: white;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.secondary {
+    background: #e8f0ec;
+    color: #285e49;
+}
+
+.map-button {
+    display: block;
+    background: #2876d2;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 14px;
+    border-radius: 8px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.button-group button {
+    flex: 1;
+}
+
+.route-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8e5;
+}
+
+.route-number {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #278362;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.route-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.place-name {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.address {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.move-buttons {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.move-buttons button {
+    background: #edf2f0;
+    color: #285e49;
+    padding: 8px 12px;
+}
+
+.start-point {
+    background: #e7f4ec;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.notice {
+    background: #fff7e6;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    color: #795719;
+    margin-top: 15px;
+}
+
+.error {
+    color: #b91c1c;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.route-section {
+    border: 1px solid #dce5e0;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.hidden {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px 8px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .route-item {
+        gap: 6px;
+    }
+
+    .move-buttons {
+        flex-direction: column;
+    }
+
+    .move-buttons button {
+        padding: 6px 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>訪問ルート作成アプリ</h1>
+
+    <p class="description">
+        複数の訪問先をまとめてGoogleマップで確認
+    </p>
+
+    <section class="card">
+
+        <h2>① 出発地点</h2>
+
+        <label for="startAddress">
+            現在地の住所
+        </label>
+
+        <input
+            type="text"
+            id="startAddress"
+            placeholder="出発する場所の住所を入力"
+        >
+
+        <p class="help">
+            自動車で移動を開始する場所の住所を入力してください。
+        </p>
+
+    </section>
+
+    <section class="card">
+
+        <h2>② 訪問先の入力</h2>
+
+        <label for="destinations">
+            場所の名前と住所
+        </label>
+
+        <textarea
+            id="destinations"
+            placeholder="場所の名前 住所&#10;場所の名前 住所&#10;場所の名前 住所"
+        ></textarea>
+
+        <p class="help">
+            場所の名前と住所の間にスペースを入れてください。
+            訪問先ごとに改行してください。
+            全角・半角スペースのどちらでも入力できます。
+        </p>
+
+        <div class="button-group">
+
+            <button
+                type="button"
+                class="secondary"
+                id="sampleButton"
+            >
+                見本を入力
+            </button>
+
+            <button
+                type="button"
+                class="secondary"
+                id="clearButton"
+            >
+                入力をクリア
+            </button>
+
+        </div>
+
+        <button
+            type="button"
+            class="primary"
+            id="createButton"
+        >
+            訪問ルートを作成する
+        </button>
+
+        <p id="errorMessage" class="error" role="alert"></p>
+
+    </section>
+
+    <section id="resultCard" class="card hidden">
+
+        <h2>③ 訪問ルートの確認</h2>
+
+        <div id="startDisplay" class="start-point"></div>
+
+        <p id="countDisplay"></p>
+
+        <div class="button-group">
+
+            <button
+                type="button"
+                class="secondary"
+                id="sortButton"
+            >
+                地域順に並べ替え
+            </button>
+
+            <button
+                type="button"
+                class="secondary"
+                id="resetOrderButton"
+            >
+                入力順に戻す
+            </button>
+
+        </div>
+
+        <p class="help">
+            ↑ ↓ ボタンで訪問する順番を変更できます。
+        </p>
+
+        <div id="routeList"></div>
+
+        <div class="notice">
+            住所の共通部分をもとに訪問先を並べ替えています。
+            実際の道路距離や所要時間を計算した
+            最短ルートではありません。
+        </div>
+
+    </section>
+
+    <section id="mapCard" class="card hidden">
+
+        <h2>④ Googleマップで確認</h2>
+
+        <p class="help">
+            移動手段：自動車
+        </p>
+
+        <div id="mapLinks"></div>
+
+    </section>
+
+</div>
+
+<script>
+
+"use strict";
+
+const startInput =
+    document.getElementById("startAddress");
+
+const destinationsInput =
+    document.getElementById("destinations");
+
+const errorMessage =
+    document.getElementById("errorMessage");
+
+const resultCard =
+    document.getElementById("resultCard");
+
+const mapCard =
+    document.getElementById("mapCard");
+
+let startAddress = "";
+let originalDestinations = [];
+let route = [];
+
+
+// 入力された住所を比較用に整える
+
+function normalizeAddress(address) {
+
+    return address
+        .normalize("NFKC")
+        .replace(/\s/g, "")
+        .replace(/[‐‑‒–—−ー]/g, "-")
+        .trim();
+
+}
+
+
+// 住所の先頭から共通する文字数を調べる
+
+function addressSimilarity(addressA, addressB) {
+
+    const a = normalizeAddress(addressA);
+    const b = normalizeAddress(addressB);
+
+    const length = Math.min(a.length, b.length);
+
+    let score = 0;
+
+    for (let i = 0; i < length; i++) {
+
+        if (a[i] !== b[i]) {
+            break;
+        }
+
+        score++;
+
+    }
+
+    return score;
+
+}
+
+
+// 住所が似ている訪問先を順番に選ぶ
+
+function sortByArea() {
+
+    const remaining = [...originalDestinations];
+    const sorted = [];
+
+    let currentAddress = startAddress;
+
+    while (remaining.length > 0) {
+
+        let bestIndex = 0;
+        let bestScore = -1;
+
+        for (let i = 0; i < remaining.length; i++) {
+
+            const score = addressSimilarity(
+                currentAddress,
+                remaining[i].address
+            );
+
+            if (score > bestScore) {
+
+                bestScore = score;
+                bestIndex = i;
+
+            }
+
+        }
+
+        const nextPlace =
+            remaining.splice(bestIndex, 1)[0];
+
+        sorted.push(nextPlace);
+
+        currentAddress = nextPlace.address;
+
+    }
+
+    route = sorted;
+
+}
+
+
+// 入力内容を読み取る
+
+function createRoute() {
+
+    errorMessage.textContent = "";
+
+    resultCard.classList.add("hidden");
+    mapCard.classList.add("hidden");
+
+    startAddress = startInput.value.trim();
+
+    if (!startAddress) {
+
+        errorMessage.textContent =
+            "出発地点の住所を入力してください。";
+
+        startInput.focus();
+        return;
+
+    }
+
+    const lines = destinationsInput.value
+        .split(/\r?\n/);
+
+    const parsed = [];
+    const errors = [];
+
+    lines.forEach(function(line, index) {
+
+        const text = line.trim();
+
+        if (!text) {
+            return;
+        }
+
+        // 最初のスペースで場所の名前と住所を分ける
+
+        const match = text.match(
+            /^(\S+)[\s\u3000]+(.+)$/
+        );
+
+        if (!match) {
+
+            errors.push(
+                (index + 1) +
+                "行目：場所の名前と住所の間にスペースを入れてください。"
+            );
+
+            return;
+
+        }
+
+        const name = match[1].trim();
+        const address = match[2].trim();
+
+        if (!name || !address) {
+
+            errors.push(
+                (index + 1) +
+                "行目：場所の名前と住所を入力してください。"
+            );
+
+            return;
+
+        }
+
+        parsed.push({
+            name: name,
+            address: address
+        });
+
+    });
+
+    if (errors.length > 0) {
+
+        errorMessage.textContent = errors.join("\n");
+        return;
+
+    }
+
+    if (parsed.length === 0) {
+
+        errorMessage.textContent =
+            "訪問先を1件以上入力してください。";
+
+        destinationsInput.focus();
+        return;
+
+    }
+
+    originalDestinations = parsed;
+
+    sortByArea();
+
+    renderRoute();
+
+    resultCard.classList.remove("hidden");
+    mapCard.classList.remove("hidden");
+
+    resultCard.scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+// 訪問順を変更する
+
+function movePlace(index, direction) {
+
+    const newIndex = index + direction;
+
+    if (newIndex < 0 || newIndex >= route.length) {
+        return;
+    }
+
+    const temporary = route[index];
+
+    route[index] = route[newIndex];
+    route[newIndex] = temporary;
+
+    renderRoute();
+
+}
+
+
+// 訪問ルートを画面に表示する
+
+function renderRoute() {
+
+    const startDisplay =
+        document.getElementById("startDisplay");
+
+    const countDisplay =
+        document.getElementById("countDisplay");
+
+    const routeList =
+        document.getElementById("routeList");
+
+    startDisplay.textContent =
+        "出発地点：" + startAddress;
+
+    countDisplay.textContent =
+        "訪問先：" + route.length + "件";
+
+    routeList.replaceChildren();
+
+    route.forEach(function(place, index) {
+
+        const item = document.createElement("div");
+        item.className = "route-item";
+
+        const number = document.createElement("div");
+        number.className = "route-number";
+        number.textContent = index + 1;
+
+        const textArea = document.createElement("div");
+        textArea.className = "route-text";
+
+        const name = document.createElement("div");
+        name.className = "place-name";
+        name.textContent = place.name;
+
+        const address = document.createElement("div");
+        address.className = "address";
+        address.textContent = place.address;
+
+        textArea.append(name, address);
+
+        const buttons = document.createElement("div");
+        buttons.className = "move-buttons";
+
+        const up = document.createElement("button");
+
+        up.type = "button";
+        up.textContent = "↑";
+        up.disabled = index === 0;
+
+        up.setAttribute(
+            "aria-label",
+            place.name + "を前に移動"
+        );
+
+        up.addEventListener("click", function() {
+            movePlace(index, -1);
+        });
+
+        const down = document.createElement("button");
+
+        down.type = "button";
+        down.textContent = "↓";
+        down.disabled = index === route.length - 1;
+
+        down.setAttribute(
+            "aria-label",
+            place.name + "を後ろに移動"
+        );
+
+        down.addEventListener("click", function() {
+            movePlace(index, 1);
+        });
+
+        buttons.append(up, down);
+
+        item.append(number, textArea, buttons);
+
+        routeList.appendChild(item);
+
+    });
+
+    renderMapLinks();
+
+}
+
+
+// Googleマップのルート検索URLを作成する
+
+function createMapUrl(origin, places) {
+
+    const destination =
+        places[places.length - 1].address;
+
+    const waypoints = places
+        .slice(0, -1)
+        .map(function(place) {
+            return place.address;
+        });
+
+    const params = new URLSearchParams();
+
+    params.set("api", "1");
+    params.set("origin", origin);
+    params.set("destination", destination);
+    params.set("travelmode", "driving");
+
+    if (waypoints.length > 0) {
+
+        params.set(
+            "waypoints",
+            waypoints.join("|")
+        );
+
+    }
+
+    return "https://www.google.com/maps/dir/?" +
+        params.toString();
+
+}
+
+
+// Googleマップへのリンクを表示する
+
+function renderMapLinks() {
+
+    const mapLinks =
+        document.getElementById("mapLinks");
+
+    mapLinks.replaceChildren();
+
+    // スマートフォンのブラウザにも配慮して
+    // 1ルートにつき訪問先を最大4件にする
+
+    const maxPlaces = 4;
+
+    let origin = startAddress;
+    let index = 0;
+    let sectionNumber = 1;
+
+    if (route.length > maxPlaces) {
+
+        const notice = document.createElement("div");
+
+        notice.className = "notice";
+
+        notice.textContent =
+            "訪問先が多いため、ルートを複数に分割します。" +
+            "ルート1から順番に利用してください。";
+
+        mapLinks.appendChild(notice);
+
+    }
+
+    while (index < route.length) {
+
+        let places = route.slice(
+            index,
+            index + maxPlaces
+        );
+
+        let url = createMapUrl(origin, places);
+
+        // URLが長すぎる場合は訪問先を減らす
+
+        while (url.length > 2048 && places.length > 1) {
+
+            places.pop();
+
+            url = createMapUrl(origin, places);
+
+        }
+
+        const section = document.createElement("div");
+        section.className = "route-section";
+
+        const title = document.createElement("strong");
+
+        title.textContent =
+            "ルート " + sectionNumber;
+
+        const details = document.createElement("p");
+
+        details.textContent =
+            "出発地点：" + origin;
+
+        const names = document.createElement("p");
+
+        names.textContent = places
+            .map(function(place, placeIndex) {
+
+                return (index + placeIndex + 1) +
+                    ". " + place.name;
+
+            })
+            .join(" → ");
+
+        section.append(title, details, names);
+
+        if (url.length <= 2048) {
+
+            const link = document.createElement("a");
+
+            link.className = "map-button";
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            link.textContent =
+                "Googleマップでルートを開く";
+
+            section.appendChild(link);
+
+        } else {
+
+            const warning = document.createElement("p");
+
+            warning.className = "error";
+
+            warning.textContent =
+                "住所が長すぎます。住所を短くして再作成してください。";
+
+            section.appendChild(warning);
+
+        }
+
+        mapLinks.appendChild(section);
+
+        // 次のルートは前のルートの最終地点から出発
+
+        origin = places[places.length - 1].address;
+
+        index += places.length;
+        sectionNumber++;
+
+    }
+
+}
+
+
+// 入力内容が変わった場合は古いルートを非表示にする
+
+function hideOldRoute() {
+
+    resultCard.classList.add("hidden");
+    mapCard.classList.add("hidden");
+
+    errorMessage.textContent = "";
+
+}
+
+
+// 架空の見本データ
+
+function loadSample() {
+
+    startInput.value =
+        "みどり県さくら市中央1-1";
+
+    destinationsInput.value = [
+        "青空商店 みどり県さくら市北町1-2",
+        "ひまわり事務所 みどり県さくら市南町2-3",
+        "こもれびカフェ みどり県さくら市北町3-4",
+        "すずらん工房 みどり県さくら市中央2-5",
+        "つばめ書店 みどり県さくら市南町4-6",
+        "なのはな商店 みどり県さくら市中央3-7"
+    ].join("\n");
+
+    hideOldRoute();
+
+}
+
+
+// 入力をクリアする
+
+function clearAll() {
+
+    if (!confirm("入力した内容をすべて消去しますか？")) {
+        return;
+    }
+
+    startInput.value = "";
+    destinationsInput.value = "";
+
+    startAddress = "";
+    originalDestinations = [];
+    route = [];
+
+    hideOldRoute();
+
+    document.getElementById("routeList")
+        .replaceChildren();
+
+    document.getElementById("mapLinks")
+        .replaceChildren();
+
+}
+
+
+// ボタンと処理を関連付ける
+
+document.getElementById("createButton")
+    .addEventListener("click", createRoute);
+
+document.getElementById("sampleButton")
+    .addEventListener("click", loadSample);
+
+document.getElementById("clearButton")
+    .addEventListener("click", clearAll);
+
+document.getElementById("sortButton")
+    .addEventListener("click", function() {
+
+        sortByArea();
+        renderRoute();
+
+    });
+
+document.getElementById("resetOrderButton")
+    .addEventListener("click", function() {
+
+        route = [...originalDestinations];
+        renderRoute();
+
+    });
+
+startInput.addEventListener("input", hideOldRoute);
+
+destinationsInput.addEventListener("input", hideOldRoute);
+
+</script>
+
+</body>
+</html>
