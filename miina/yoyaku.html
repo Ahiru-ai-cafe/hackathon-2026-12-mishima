@@ -1,0 +1,3081 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>店舗予約管理アプリ</title>
+
+<style>
+:root {
+    --primary: #356859;
+    --primary-light: #e8f3ee;
+    --background: #f5f7f6;
+    --text: #293630;
+    --border: #d7dfda;
+    --danger: #b63e3e;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Hiragino Sans", "Meiryo", sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+header {
+    background: var(--primary);
+    color: white;
+    padding: 24px 16px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 26px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+header p {
+    margin: 6px 0 0;
+}
+
+main {
+    max-width: 1000px;
+    margin: auto;
+    padding: 16px;
+}
+
+nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+button.secondary {
+    background: #e4eae6;
+    color: var(--text);
+}
+
+button.danger {
+    background: var(--danger);
+}
+
+button.outline {
+    background: white;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
+
+nav button {
+    background: white;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
+
+nav button.active {
+    background: var(--primary);
+    color: white;
+}
+
+section,
+.panel {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    min-width: 0;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 23px;
+    color: var(--primary);
+}
+
+h3 {
+    font-size: 19px;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+input:not([type="checkbox"]),
+select,
+textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    color: var(--text);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.field {
+    margin-bottom: 18px;
+    min-width: 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.full-button {
+    width: 100%;
+}
+
+.required {
+    font-size: 12px;
+    color: var(--danger);
+    margin-left: 5px;
+}
+
+.notice {
+    background: var(--primary-light);
+    padding: 14px;
+    border-radius: 8px;
+    margin: 14px 0;
+    overflow-wrap: anywhere;
+}
+
+.message {
+    padding: 14px;
+    border-radius: 8px;
+    margin: 14px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.success {
+    background: #e2f3e7;
+    color: #245e35;
+}
+
+.error {
+    background: #fde8e8;
+    color: #942b2b;
+}
+
+.hidden,
+[hidden] {
+    display: none !important;
+}
+
+.small {
+    font-size: 13px;
+    color: #65736a;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.stat {
+    background: var(--primary-light);
+    padding: 15px 8px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 28px;
+    color: var(--primary);
+}
+
+.slot-list {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.slot {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 8px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.slot strong {
+    display: block;
+    font-size: 20px;
+}
+
+.slot span {
+    display: block;
+    font-size: 13px;
+}
+
+.slot.available {
+    background: #e8f5e9;
+    border-color: #8fbd99;
+}
+
+.slot.limited {
+    background: #fff4d9;
+    border-color: #e2bd62;
+}
+
+.slot.unavailable {
+    background: #f0f0f0;
+    color: #777;
+}
+
+.slot.selected {
+    outline: 3px solid var(--primary);
+    background: #cce8d8;
+}
+
+.table-wrap {
+    width: 100%;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th,
+td {
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: var(--primary-light);
+    font-size: 13px;
+}
+
+td {
+    font-size: 14px;
+}
+
+.status-open {
+    color: #287b43;
+    font-weight: bold;
+}
+
+.status-limited {
+    color: #996800;
+    font-weight: bold;
+}
+
+.status-full {
+    color: var(--danger);
+    font-weight: bold;
+}
+
+.reservation-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 16px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.reservation-card p {
+    margin: 5px 0;
+    white-space: pre-wrap;
+}
+
+.reservation-card h3 {
+    margin-bottom: 8px;
+}
+
+.cancelled {
+    background: #f3f3f3;
+    color: #777;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 12px;
+    background: var(--primary-light);
+    padding: 3px 8px;
+    border-radius: 5px;
+}
+
+.weekdays {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.weekdays label {
+    background: #f1f4f2;
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.weekdays input {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+}
+
+.setting-item {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.setting-item:last-child {
+    border-bottom: none;
+}
+
+.setting-item button {
+    margin-top: 8px;
+}
+
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.admin-tabs button {
+    flex: 1 1 130px;
+}
+
+dialog {
+    width: min(94%, 580px);
+    max-height: 90vh;
+    overflow-y: auto;
+    border: none;
+    border-radius: 12px;
+    padding: 24px;
+    color: var(--text);
+}
+
+dialog::backdrop {
+    background: rgba(0,0,0,0.45);
+}
+
+footer {
+    text-align: center;
+    padding: 20px 16px;
+    font-size: 13px;
+    color: #68756c;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 10px;
+    }
+
+    section,
+    .panel {
+        padding: 16px;
+    }
+
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    th,
+    td {
+        font-size: 12px;
+        padding: 9px 3px;
+    }
+
+    .actions button {
+        flex: 1 1 120px;
+    }
+
+    .stat strong {
+        font-size: 24px;
+    }
+
+    dialog {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1 id="storeTitle">サンプルカフェ</h1>
+    <p>店舗予約システム</p>
+</header>
+
+<main>
+
+<nav>
+    <button id="customerNav" class="active" type="button">
+        お客様予約
+    </button>
+    <button id="adminNav" type="button">
+        店舗管理
+    </button>
+</nav>
+
+<!-- お客様用予約画面 -->
+
+<div id="customerScreen">
+
+    <section>
+        <h2>ご来店予約</h2>
+
+        <p>ご希望の日時と人数を選択してください。</p>
+
+        <div id="businessInfo" class="notice"></div>
+
+        <form id="customerForm">
+
+            <div class="field">
+                <label for="customerName">
+                    お名前<span class="required">必須</span>
+                </label>
+                <input id="customerName" type="text"
+                    maxlength="100" autocomplete="name"
+                    placeholder="例：山田 花子" required>
+            </div>
+
+            <div class="field">
+                <label for="customerPhone">
+                    電話番号<span class="required">必須</span>
+                </label>
+                <input id="customerPhone" type="tel"
+                    maxlength="30" autocomplete="tel"
+                    placeholder="例：090-0000-0000" required>
+            </div>
+
+            <div class="grid">
+
+                <div class="field">
+                    <label for="customerDate">
+                        予約日<span class="required">必須</span>
+                    </label>
+                    <input id="customerDate" type="date" required>
+                </div>
+
+                <div class="field">
+                    <label for="customerPeople">
+                        予約人数<span class="required">必須</span>
+                    </label>
+                    <select id="customerPeople" required></select>
+                </div>
+
+            </div>
+
+            <label>予約時間<span class="required">必須</span></label>
+
+            <p class="small">
+                予約可能な時間を押してください。
+                表示人数は、ご予約いただける最大人数です。
+            </p>
+
+            <div id="customerSlots" class="slot-list"></div>
+
+            <div id="selectedTimeText" class="notice">
+                予約時間を選択してください。
+            </div>
+
+            <div class="field">
+                <label for="customerNote">備考・ご要望</label>
+                <textarea id="customerNote" maxlength="1000"
+                    placeholder="ご要望などがあればご記入ください。"></textarea>
+            </div>
+
+            <div id="customerMessage" class="message" hidden
+                role="status" aria-live="polite"></div>
+
+            <button type="submit" class="full-button">
+                予約する
+            </button>
+
+        </form>
+    </section>
+
+</div>
+
+<!-- 店舗管理画面 -->
+
+<div id="adminScreen" hidden>
+
+    <div class="admin-tabs">
+        <button type="button" data-tab="availability">
+            空席状況
+        </button>
+        <button type="button" data-tab="reservations">
+            予約一覧
+        </button>
+        <button type="button" data-tab="settings">
+            店舗設定
+        </button>
+    </div>
+
+    <div id="adminMessage" class="message" hidden
+        role="status" aria-live="polite"></div>
+
+    <!-- 空席状況 -->
+
+    <div id="availabilityTab">
+
+        <section>
+            <h2>日別・時間帯別の空席状況</h2>
+
+            <div class="field">
+                <label for="adminDate">確認する日付</label>
+                <input id="adminDate" type="date">
+            </div>
+
+            <div class="actions">
+                <button id="prevDay" type="button" class="secondary">
+                    前日
+                </button>
+                <button id="todayButton" type="button" class="secondary">
+                    今日
+                </button>
+                <button id="nextDay" type="button" class="secondary">
+                    翌日
+                </button>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong id="statCapacity">10</strong>
+                    基本受付席数
+                </div>
+                <div class="stat">
+                    <strong id="statReservations">0</strong>
+                    予約組数
+                </div>
+                <div class="stat">
+                    <strong id="statPeople">0</strong>
+                    予約人数合計
+                </div>
+            </div>
+
+            <div id="dayNotice" class="notice"></div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>時間</th>
+                            <th>受付席数</th>
+                            <th>利用人数</th>
+                            <th>空席数</th>
+                            <th>状況</th>
+                        </tr>
+                    </thead>
+                    <tbody id="availabilityBody"></tbody>
+                </table>
+            </div>
+
+            <p class="small">
+                空席数は、その時間帯に利用中のお客様を
+                差し引いた席数です。
+                新規予約の受付時には、利用終了時刻までの
+                すべての時間帯の空席を確認します。
+            </p>
+
+            <div class="actions">
+                <button id="addFromDay" type="button">
+                    この日の予約を追加
+                </button>
+                <button id="showDayReservations" type="button"
+                    class="outline">
+                    この日の予約一覧
+                </button>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- 予約一覧 -->
+
+    <div id="reservationsTab" hidden>
+
+        <section>
+            <h2>予約一覧</h2>
+
+            <div class="grid">
+
+                <div class="field">
+                    <label for="filterDate">予約日で絞り込み</label>
+                    <input id="filterDate" type="date">
+                </div>
+
+                <div class="field">
+                    <label for="filterStatus">予約状況</label>
+                    <select id="filterStatus">
+                        <option value="all">すべて</option>
+                        <option value="active">予約確定</option>
+                        <option value="cancelled">キャンセル済</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="field">
+                <label for="searchText">名前・電話番号・予約番号</label>
+                <input id="searchText" type="search"
+                    placeholder="検索する文字を入力">
+            </div>
+
+            <div class="actions">
+                <button id="clearFilters" type="button"
+                    class="secondary">
+                    絞り込み解除
+                </button>
+                <button id="addReservation" type="button">
+                    予約を追加
+                </button>
+                <button id="exportFiltered" type="button"
+                    class="outline">
+                    表示中の予約をCSV出力
+                </button>
+                <button id="exportAll" type="button"
+                    class="outline">
+                    全予約をCSV出力
+                </button>
+            </div>
+
+            <p id="reservationCount"></p>
+
+            <div id="reservationList"></div>
+
+        </section>
+
+    </div>
+
+    <!-- 店舗設定 -->
+
+    <div id="settingsTab" hidden>
+
+        <section>
+            <h2>基本設定</h2>
+
+            <form id="settingsForm">
+
+                <div class="field">
+                    <label for="settingStoreName">店舗名</label>
+                    <input id="settingStoreName" type="text"
+                        maxlength="100" required>
+                </div>
+
+                <div class="field">
+                    <label for="settingCapacity">
+                        基本予約受付可能席数
+                    </label>
+                    <input id="settingCapacity" type="number"
+                        min="0" max="10" step="1" required>
+                    <p class="small">
+                        店舗の総席数は10席です。
+                        0席にすると基本の予約受付を停止します。
+                    </p>
+                </div>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label for="settingOpen">開店時間</label>
+                        <input id="settingOpen" type="time"
+                            step="1800" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="settingClose">閉店時間</label>
+                        <input id="settingClose" type="time"
+                            step="1800" required>
+                    </div>
+
+                </div>
+
+                <div class="field">
+                    <label for="settingDuration">
+                        1組あたりの利用時間
+                    </label>
+                    <select id="settingDuration">
+                        <option value="30">30分</option>
+                        <option value="60">60分</option>
+                        <option value="90">90分</option>
+                        <option value="120">120分</option>
+                        <option value="150">150分</option>
+                        <option value="180">180分</option>
+                    </select>
+                    <p class="small">
+                        変更後に登録する新規予約に適用されます。
+                        登録済みの予約の利用時間は変わりません。
+                    </p>
+                </div>
+
+                <div class="field">
+                    <label>定休日</label>
+
+                    <div class="weekdays" id="weekdaySettings">
+                        <label>
+                            <input type="checkbox" value="0"> 日
+                        </label>
+                        <label>
+                            <input type="checkbox" value="1"> 月
+                        </label>
+                        <label>
+                            <input type="checkbox" value="2"> 火
+                        </label>
+                        <label>
+                            <input type="checkbox" value="3"> 水
+                        </label>
+                        <label>
+                            <input type="checkbox" value="4"> 木
+                        </label>
+                        <label>
+                            <input type="checkbox" value="5"> 金
+                        </label>
+                        <label>
+                            <input type="checkbox" value="6"> 土
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="full-button">
+                    基本設定を保存
+                </button>
+
+            </form>
+        </section>
+
+        <!-- 臨時休業日 -->
+
+        <section>
+            <h2>臨時休業日の設定</h2>
+
+            <form id="holidayForm">
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label for="holidayDate">休業日</label>
+                        <input id="holidayDate" type="date" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="holidayReason">理由・メモ</label>
+                        <input id="holidayReason" type="text"
+                            maxlength="100"
+                            placeholder="例：店内メンテナンス">
+                    </div>
+
+                </div>
+
+                <button type="submit">臨時休業日を追加</button>
+
+            </form>
+
+            <div id="holidayList"></div>
+
+        </section>
+
+        <!-- 時間帯別の席数 -->
+
+        <section>
+            <h2>時間帯別の予約受付可能席数</h2>
+
+            <p>
+                特定の日付・時間帯だけ、基本設定とは異なる
+                予約受付可能席数を設定できます。
+            </p>
+
+            <form id="capacityForm">
+
+                <div class="field">
+                    <label for="capacityDate">対象日</label>
+                    <input id="capacityDate" type="date" required>
+                </div>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label for="capacityStart">開始時間</label>
+                        <input id="capacityStart" type="time"
+                            step="1800" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="capacityEnd">終了時間</label>
+                        <input id="capacityEnd" type="time"
+                            step="1800" required>
+                    </div>
+
+                </div>
+
+                <div class="field">
+                    <label for="capacitySeats">予約受付可能席数</label>
+                    <input id="capacitySeats" type="number"
+                        min="0" max="10" step="1" required>
+                </div>
+
+                <button type="submit">
+                    時間帯別の席数を設定
+                </button>
+
+            </form>
+
+            <p class="small">
+                同じ日付・時間帯に複数の設定がある場合は、
+                最後に追加した設定が優先されます。
+            </p>
+
+            <div id="capacityList"></div>
+
+        </section>
+
+        <!-- 動作確認 -->
+
+        <section>
+            <h2>動作確認用データ</h2>
+
+            <p>
+                明日以降の営業日に、架空のお客様の予約を
+                最大3件追加します。
+            </p>
+
+            <button id="sampleButton" type="button" class="outline">
+                サンプル予約を追加
+            </button>
+
+        </section>
+
+    </div>
+
+</div>
+
+<!-- 店舗側の予約登録・変更画面 -->
+
+<dialog id="reservationDialog">
+
+    <h2 id="dialogTitle">予約を追加</h2>
+
+    <form id="adminReservationForm">
+
+        <div class="field">
+            <label for="editName">お名前</label>
+            <input id="editName" type="text"
+                maxlength="100" required>
+        </div>
+
+        <div class="field">
+            <label for="editPhone">電話番号</label>
+            <input id="editPhone" type="tel"
+                maxlength="30" required>
+        </div>
+
+        <div class="grid">
+
+            <div class="field">
+                <label for="editDate">予約日</label>
+                <input id="editDate" type="date" required>
+            </div>
+
+            <div class="field">
+                <label for="editPeople">予約人数</label>
+                <select id="editPeople" required></select>
+            </div>
+
+        </div>
+
+        <div class="field">
+            <label for="editDuration">利用時間</label>
+            <select id="editDuration">
+                <option value="30">30分</option>
+                <option value="60">60分</option>
+                <option value="90">90分</option>
+                <option value="120">120分</option>
+                <option value="150">150分</option>
+                <option value="180">180分</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="editTime">予約時間</label>
+            <select id="editTime" required></select>
+        </div>
+
+        <div class="field">
+            <label for="editNote">備考・ご要望</label>
+            <textarea id="editNote" maxlength="1000"></textarea>
+        </div>
+
+        <div id="dialogMessage" class="message" hidden
+            role="status" aria-live="polite"></div>
+
+        <div class="actions">
+            <button type="submit">予約を保存</button>
+            <button id="closeDialog" type="button" class="secondary">
+                閉じる
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+</main>
+
+<footer>
+    店舗予約管理アプリ<br>
+    データはこのブラウザ内に保存されます。
+</footer>
+
+<script>
+"use strict";
+
+// ========================================
+// 1. 基本設定とデータの保存
+// ========================================
+
+const STORAGE_KEY = "simple_store_reservation_v1";
+const TOTAL_SEATS = 10;
+const INTERVAL = 30;
+
+const $ = id => document.getElementById(id);
+
+function initialData() {
+    return {
+        settings: {
+            storeName: "サンプルカフェ",
+            capacity: 10,
+            open: "11:00",
+            close: "18:00",
+            duration: 60,
+            closedDays: []
+        },
+        reservations: [],
+        holidays: [],
+        capacityRules: [],
+        nextId: 1
+    };
+}
+
+function loadData() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+            const parsed = JSON.parse(saved);
+
+            if (
+                parsed.settings &&
+                Array.isArray(parsed.reservations) &&
+                Array.isArray(parsed.holidays) &&
+                Array.isArray(parsed.capacityRules) &&
+                Number.isInteger(parsed.nextId)
+            ) {
+                return parsed;
+            }
+
+            throw new Error("保存データの形式が不正です。");
+        }
+    } catch (error) {
+        alert(
+            "保存データを読み込めませんでした。" +
+            "元のデータを保護するため、ページを再読み込みしてください。"
+        );
+
+        throw error;
+    }
+
+    return initialData();
+}
+
+let data = loadData();
+
+function copyData() {
+    return JSON.parse(JSON.stringify(data));
+}
+
+function commitData(nextData) {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(nextData)
+        );
+
+        data = nextData;
+        return true;
+
+    } catch (error) {
+        alert(
+            "データを保存できませんでした。" +
+            "ブラウザの保存設定や空き容量をご確認ください。"
+        );
+
+        return false;
+    }
+}
+
+let selectedTime = "";
+let editingId = null;
+let currentTab = "availability";
+
+// ========================================
+// 2. 日付・時間の共通処理
+// ========================================
+
+function dateString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+}
+
+function today() {
+    return dateString(new Date());
+}
+
+function parseDate(value) {
+    const parts = value.split("-").map(Number);
+
+    return new Date(
+        parts[0],
+        parts[1] - 1,
+        parts[2]
+    );
+}
+
+function addDays(value, days) {
+    const date = parseDate(value);
+    date.setDate(date.getDate() + days);
+
+    return dateString(date);
+}
+
+function formatDate(value) {
+    const date = parseDate(value);
+
+    return date.toLocaleDateString("ja-JP", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "short"
+    });
+}
+
+function toMinutes(time) {
+    if (!/^\d{2}:\d{2}$/.test(time)) {
+        return NaN;
+    }
+
+    const parts = time.split(":").map(Number);
+
+    if (
+        parts[0] > 23 ||
+        parts[1] > 59
+    ) {
+        return NaN;
+    }
+
+    return parts[0] * 60 + parts[1];
+}
+
+function toTime(minutes) {
+    const hour = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+
+    return String(hour).padStart(2, "0") +
+        ":" +
+        String(minute).padStart(2, "0");
+}
+
+function isHalfHour(time) {
+    const minutes = toMinutes(time);
+
+    return Number.isFinite(minutes) &&
+        minutes % INTERVAL === 0;
+}
+
+function isPast(date, time) {
+    if (date < today()) {
+        return true;
+    }
+
+    if (date > today()) {
+        return false;
+    }
+
+    const now = new Date();
+    const currentMinutes =
+        now.getHours() * 60 + now.getMinutes();
+
+    return toMinutes(time) <= currentMinutes;
+}
+
+function createId() {
+    return "R" + Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 8);
+}
+
+// ========================================
+// 3. 画面表示の共通処理
+// ========================================
+
+// 入力された文字はtextContentで表示します。
+// 入力内容をHTMLとして解釈しません。
+
+function element(tag, text, className) {
+    const node = document.createElement(tag);
+
+    if (text !== undefined) {
+        node.textContent = String(text);
+    }
+
+    if (className) {
+        node.className = className;
+    }
+
+    return node;
+}
+
+function showMessage(id, text, type = "success") {
+    const node = $(id);
+
+    node.textContent = text;
+    node.className = "message " + type;
+    node.hidden = false;
+}
+
+function hideMessage(id) {
+    $(id).hidden = true;
+    $(id).textContent = "";
+}
+
+function makeButton(text, className, action) {
+    const button = element("button", text, className);
+
+    button.type = "button";
+    button.addEventListener("click", action);
+
+    return button;
+}
+
+function fillPeople(select) {
+    select.replaceChildren();
+
+    for (let i = 1; i <= TOTAL_SEATS; i++) {
+        const option = element("option", i + "名");
+        option.value = String(i);
+        select.appendChild(option);
+    }
+}
+
+function refreshHeader() {
+    $("storeTitle").textContent =
+        data.settings.storeName;
+
+    $("businessInfo").textContent =
+        "営業時間：" +
+        data.settings.open +
+        "～" +
+        data.settings.close +
+        " ／ ご利用時間：" +
+        data.settings.duration +
+        "分";
+}
+
+// ========================================
+// 4. 営業日・空席数の計算
+// ========================================
+
+function closedReason(date, state = data) {
+    const holiday = state.holidays.find(
+        item => item.date === date
+    );
+
+    if (holiday) {
+        return holiday.reason
+            ? "臨時休業：" + holiday.reason
+            : "臨時休業日";
+    }
+
+    const weekday = parseDate(date).getDay();
+
+    if (state.settings.closedDays.includes(weekday)) {
+        return "定休日";
+    }
+
+    return "";
+}
+
+function getCapacity(date, minutes, state = data) {
+    if (closedReason(date, state)) {
+        return 0;
+    }
+
+    if (
+        minutes < toMinutes(state.settings.open) ||
+        minutes >= toMinutes(state.settings.close)
+    ) {
+        return 0;
+    }
+
+    let capacity = state.settings.capacity;
+
+    state.capacityRules.forEach(rule => {
+        if (
+            rule.date === date &&
+            minutes >= toMinutes(rule.start) &&
+            minutes < toMinutes(rule.end)
+        ) {
+            capacity = rule.seats;
+        }
+    });
+
+    return capacity;
+}
+
+function getOccupied(
+    date,
+    minutes,
+    excludeId = null,
+    state = data
+) {
+    let occupied = 0;
+
+    state.reservations.forEach(reservation => {
+        if (
+            reservation.date !== date ||
+            reservation.status !== "active" ||
+            reservation.id === excludeId
+        ) {
+            return;
+        }
+
+        const start = toMinutes(reservation.time);
+        const end = start + reservation.duration;
+
+        if (
+            minutes < end &&
+            minutes + INTERVAL > start
+        ) {
+            occupied += reservation.people;
+        }
+    });
+
+    return occupied;
+}
+
+function getFreeSeats(
+    date,
+    minutes,
+    excludeId = null,
+    state = data
+) {
+    return Math.max(
+        0,
+        getCapacity(date, minutes, state) -
+        getOccupied(date, minutes, excludeId, state)
+    );
+}
+
+// 利用時間全体で予約可能な最大人数を計算
+
+function getBookableSeats(
+    date,
+    time,
+    duration,
+    excludeId = null,
+    state = data
+) {
+    if (!date || closedReason(date, state)) {
+        return 0;
+    }
+
+    const start = toMinutes(time);
+    const end = start + duration;
+
+    if (
+        !Number.isFinite(start) ||
+        !isHalfHour(time) ||
+        duration <= 0 ||
+        duration % INTERVAL !== 0 ||
+        start < toMinutes(state.settings.open) ||
+        end > toMinutes(state.settings.close)
+    ) {
+        return 0;
+    }
+
+    let minimum = TOTAL_SEATS;
+
+    for (
+        let minutes = start;
+        minutes < end;
+        minutes += INTERVAL
+    ) {
+        minimum = Math.min(
+            minimum,
+            getFreeSeats(
+                date,
+                minutes,
+                excludeId,
+                state
+            )
+        );
+    }
+
+    return minimum;
+}
+
+function getTimes(duration, state = data) {
+    const times = [];
+
+    const open = toMinutes(state.settings.open);
+    const close = toMinutes(state.settings.close);
+
+    for (
+        let minutes = open;
+        minutes + duration <= close;
+        minutes += INTERVAL
+    ) {
+        times.push(toTime(minutes));
+    }
+
+    return times;
+}
+
+// ========================================
+// 5. 予約画面と管理画面の切り替え
+// ========================================
+
+function showScreen(screen) {
+    const isCustomer = screen === "customer";
+
+    $("customerScreen").hidden = !isCustomer;
+    $("adminScreen").hidden = isCustomer;
+
+    $("customerNav").classList.toggle(
+        "active",
+        isCustomer
+    );
+
+    $("adminNav").classList.toggle(
+        "active",
+        !isCustomer
+    );
+
+    if (isCustomer) {
+        renderCustomerSlots();
+    } else {
+        showAdminTab(currentTab);
+    }
+}
+
+function showAdminTab(tab) {
+    currentTab = tab;
+
+    ["availability", "reservations", "settings"]
+        .forEach(name => {
+            $(name + "Tab").hidden = name !== tab;
+        });
+
+    document.querySelectorAll("[data-tab]")
+        .forEach(button => {
+            button.classList.toggle(
+                "secondary",
+                button.dataset.tab !== tab
+            );
+        });
+
+    hideMessage("adminMessage");
+
+    if (tab === "availability") {
+        renderAvailability();
+    }
+
+    if (tab === "reservations") {
+        renderReservations();
+    }
+
+    if (tab === "settings") {
+        renderSettings();
+    }
+}
+
+$("customerNav").addEventListener("click", () => {
+    showScreen("customer");
+});
+
+$("adminNav").addEventListener("click", () => {
+    showScreen("admin");
+});
+
+document.querySelectorAll("[data-tab]")
+    .forEach(button => {
+        button.addEventListener("click", () => {
+            showAdminTab(button.dataset.tab);
+        });
+    });
+
+// ========================================
+// 6. お客様用の予約時間表示
+// ========================================
+
+function renderCustomerSlots() {
+    const date = $("customerDate").value;
+    const people = Number($("customerPeople").value);
+    const duration = data.settings.duration;
+    const container = $("customerSlots");
+
+    container.replaceChildren();
+
+    if (!date) {
+        selectedTime = "";
+
+        container.appendChild(
+            element("p", "予約日を選択してください。")
+        );
+
+        updateSelectedTime();
+        return;
+    }
+
+    const reason = closedReason(date);
+
+    if (reason) {
+        selectedTime = "";
+
+        container.appendChild(
+            element("p", reason, "status-full")
+        );
+
+        updateSelectedTime();
+        return;
+    }
+
+    const times = getTimes(duration);
+    let selectionValid = false;
+
+    times.forEach(time => {
+        const free = getBookableSeats(
+            date,
+            time,
+            duration
+        );
+
+        const past = isPast(date, time);
+        const available = !past && free >= people;
+
+        let className = "slot ";
+
+        if (!available) {
+            className += "unavailable";
+        } else if (free <= 2) {
+            className += "limited";
+        } else {
+            className += "available";
+        }
+
+        const button = element(
+            "button",
+            undefined,
+            className
+        );
+
+        button.type = "button";
+        button.disabled = !available;
+
+        button.appendChild(
+            element("strong", time)
+        );
+
+        let description;
+
+        if (past) {
+            description = "受付終了";
+        } else if (free === 0) {
+            description = "満席・受付停止";
+        } else {
+            description = "残り " + free + "名";
+        }
+
+        button.appendChild(
+            element("span", description)
+        );
+
+        if (selectedTime === time && available) {
+            button.classList.add("selected");
+            selectionValid = true;
+        }
+
+        button.setAttribute(
+            "aria-pressed",
+            String(selectedTime === time && available)
+        );
+
+        button.addEventListener("click", () => {
+            selectedTime = time;
+            hideMessage("customerMessage");
+            renderCustomerSlots();
+        });
+
+        container.appendChild(button);
+    });
+
+    if (!selectionValid) {
+        selectedTime = "";
+    }
+
+    if (times.length === 0) {
+        container.appendChild(
+            element("p", "予約可能な時間がありません。")
+        );
+    }
+
+    updateSelectedTime();
+}
+
+function updateSelectedTime() {
+    if (!selectedTime) {
+        $("selectedTimeText").textContent =
+            "予約時間を選択してください。";
+
+        return;
+    }
+
+    $("selectedTimeText").textContent =
+        formatDate($("customerDate").value) +
+        " " +
+        selectedTime +
+        "～" +
+        toTime(
+            toMinutes(selectedTime) +
+            data.settings.duration
+        ) +
+        " ／ " +
+        $("customerPeople").value +
+        "名";
+}
+
+$("customerDate").addEventListener("change", () => {
+    selectedTime = "";
+    hideMessage("customerMessage");
+    renderCustomerSlots();
+});
+
+$("customerPeople").addEventListener("change", () => {
+    hideMessage("customerMessage");
+    renderCustomerSlots();
+});
+
+// ========================================
+// 7. 予約データの確認と登録
+// ========================================
+
+function validateReservation(reservation, excludeId = null) {
+    if (!reservation.name.trim()) {
+        return "お名前を入力してください。";
+    }
+
+    const phoneDigits =
+        reservation.phone.replace(/\D/g, "");
+
+    if (
+        !/^[0-9０-９+\-()\s]+$/.test(reservation.phone) ||
+        reservation.phone.normalize("NFKC")
+            .replace(/\D/g, "").length < 10
+    ) {
+        return "電話番号を正しく入力してください。";
+    }
+
+    if (!reservation.date || !reservation.time) {
+        return "予約日時を選択してください。";
+    }
+
+    if (isPast(reservation.date, reservation.time)) {
+        return "過去の日時には予約できません。";
+    }
+
+    if (
+        !Number.isInteger(reservation.people) ||
+        reservation.people < 1 ||
+        reservation.people > TOTAL_SEATS
+    ) {
+        return "予約人数は1～10名で指定してください。";
+    }
+
+    if (
+        ![30, 60, 90, 120, 150, 180]
+            .includes(reservation.duration)
+    ) {
+        return "利用時間を正しく指定してください。";
+    }
+
+    if (closedReason(reservation.date)) {
+        return "選択した日は休業日です。";
+    }
+
+    const free = getBookableSeats(
+        reservation.date,
+        reservation.time,
+        reservation.duration,
+        excludeId
+    );
+
+    if (free < reservation.people) {
+        return "空席が不足しています。" +
+            "日時または人数を変更してください。";
+    }
+
+    return "";
+}
+
+function addReservationToState(state, reservation) {
+    const record = {
+        ...reservation,
+        id: "R" + String(state.nextId).padStart(6, "0"),
+        status: "active",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    };
+
+    state.nextId++;
+    state.reservations.push(record);
+
+    return record;
+}
+
+$("customerForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    hideMessage("customerMessage");
+
+    const reservation = {
+        name: $("customerName").value.trim(),
+        phone: $("customerPhone").value.trim(),
+        date: $("customerDate").value,
+        time: selectedTime,
+        people: Number($("customerPeople").value),
+        duration: data.settings.duration,
+        note: $("customerNote").value.trim()
+    };
+
+    const error = validateReservation(reservation);
+
+    if (error) {
+        showMessage(
+            "customerMessage",
+            error,
+            "error"
+        );
+
+        return;
+    }
+
+    const confirmation =
+        "以下の内容で予約しますか？\n\n" +
+        formatDate(reservation.date) +
+        " " + reservation.time + "\n" +
+        reservation.people + "名\n" +
+        reservation.name + " 様";
+
+    if (!confirm(confirmation)) {
+        return;
+    }
+
+    const next = copyData();
+    const record = addReservationToState(
+        next,
+        reservation
+    );
+
+    if (!commitData(next)) {
+        return;
+    }
+
+    $("customerForm").reset();
+    $("customerDate").value = reservation.date;
+    $("customerPeople").value = "1";
+
+    selectedTime = "";
+
+    renderCustomerSlots();
+
+    showMessage(
+        "customerMessage",
+        "ご予約が完了しました。\n\n" +
+        "予約番号：" + record.id + "\n" +
+        "お名前：" + record.name + " 様\n" +
+        "予約日：" + formatDate(record.date) + "\n" +
+        "予約時間：" + record.time + "\n" +
+        "予約人数：" + record.people + "名\n\n" +
+        "予約番号をお控えください。"
+    );
+});
+
+// ========================================
+// 8. 店舗管理：空席状況
+// ========================================
+
+function renderAvailability() {
+    const date = $("adminDate").value;
+    const body = $("availabilityBody");
+
+    body.replaceChildren();
+
+    if (!date) {
+        return;
+    }
+
+    const reservations = data.reservations.filter(
+        item =>
+            item.date === date &&
+            item.status === "active"
+    );
+
+    $("statCapacity").textContent =
+        data.settings.capacity;
+
+    $("statReservations").textContent =
+        reservations.length;
+
+    $("statPeople").textContent =
+        reservations.reduce(
+            (sum, item) => sum + item.people,
+            0
+        );
+
+    const reason = closedReason(date);
+
+    $("dayNotice").textContent =
+        formatDate(date) +
+        (reason ? " ／ " + reason : " ／ 営業日");
+
+    const open = toMinutes(data.settings.open);
+    const close = toMinutes(data.settings.close);
+
+    for (
+        let minutes = open;
+        minutes < close;
+        minutes += INTERVAL
+    ) {
+        const capacity = getCapacity(date, minutes);
+        const occupied = getOccupied(date, minutes);
+        const free = Math.max(0, capacity - occupied);
+
+        let status;
+        let className;
+
+        if (occupied > capacity) {
+            status = "定員超過";
+            className = "status-full";
+
+        } else if (reason) {
+            status = "休業";
+            className = "status-full";
+
+        } else if (capacity === 0) {
+            status = "受付停止";
+            className = "status-full";
+
+        } else if (free === 0) {
+            status = "満席";
+            className = "status-full";
+
+        } else if (free <= 2) {
+            status = "残りわずか";
+            className = "status-limited";
+
+        } else {
+            status = "空席あり";
+            className = "status-open";
+        }
+
+        const row = element("tr");
+
+        row.appendChild(
+            element("td", toTime(minutes))
+        );
+
+        row.appendChild(
+            element("td", capacity + "席")
+        );
+
+        row.appendChild(
+            element("td", occupied + "名")
+        );
+
+        row.appendChild(
+            element("td", free + "席")
+        );
+
+        row.appendChild(
+            element("td", status, className)
+        );
+
+        body.appendChild(row);
+    }
+}
+
+$("adminDate").addEventListener(
+    "change",
+    renderAvailability
+);
+
+$("prevDay").addEventListener("click", () => {
+    $("adminDate").value = addDays(
+        $("adminDate").value || today(),
+        -1
+    );
+
+    renderAvailability();
+});
+
+$("nextDay").addEventListener("click", () => {
+    $("adminDate").value = addDays(
+        $("adminDate").value || today(),
+        1
+    );
+
+    renderAvailability();
+});
+
+$("todayButton").addEventListener("click", () => {
+    $("adminDate").value = today();
+    renderAvailability();
+});
+
+$("showDayReservations").addEventListener("click", () => {
+    $("filterDate").value = $("adminDate").value;
+    $("filterStatus").value = "all";
+    $("searchText").value = "";
+
+    showAdminTab("reservations");
+});
+
+$("addFromDay").addEventListener("click", () => {
+    openReservationDialog(
+        null,
+        $("adminDate").value
+    );
+});
+
+// ========================================
+// 9. 店舗管理：予約一覧
+// ========================================
+
+function getFilteredReservations() {
+    const date = $("filterDate").value;
+    const status = $("filterStatus").value;
+
+    const search = $("searchText").value
+        .trim()
+        .toLowerCase();
+
+    return data.reservations
+        .filter(item => {
+            if (date && item.date !== date) {
+                return false;
+            }
+
+            if (
+                status !== "all" &&
+                item.status !== status
+            ) {
+                return false;
+            }
+
+            if (search) {
+                const target = [
+                    item.id,
+                    item.name,
+                    item.phone
+                ].join(" ").toLowerCase();
+
+                if (!target.includes(search)) {
+                    return false;
+                }
+            }
+
+            return true;
+        })
+        .sort((a, b) => {
+            return (a.date + a.time)
+                .localeCompare(b.date + b.time);
+        });
+}
+
+function renderReservations() {
+    const list = $("reservationList");
+    const reservations = getFilteredReservations();
+
+    list.replaceChildren();
+
+    $("reservationCount").textContent =
+        reservations.length + "件の予約";
+
+    if (reservations.length === 0) {
+        list.appendChild(
+            element("p", "該当する予約はありません。")
+        );
+
+        return;
+    }
+
+    reservations.forEach(reservation => {
+        const cancelled =
+            reservation.status === "cancelled";
+
+        const card = element(
+            "div",
+            undefined,
+            "reservation-card" +
+            (cancelled ? " cancelled" : "")
+        );
+
+        card.appendChild(
+            element(
+                "h3",
+                reservation.name + " 様"
+            )
+        );
+
+        card.appendChild(
+            element(
+                "span",
+                cancelled
+                    ? "キャンセル済"
+                    : "予約確定",
+                "badge"
+            )
+        );
+
+        const fields = [
+            "予約番号：" + reservation.id,
+            "予約日：" + formatDate(reservation.date),
+            "時間：" + reservation.time +
+                "～" +
+                toTime(
+                    toMinutes(reservation.time) +
+                    reservation.duration
+                ),
+            "人数：" + reservation.people + "名",
+            "電話番号：" + reservation.phone,
+            "備考：" + (reservation.note || "なし")
+        ];
+
+        fields.forEach(text => {
+            card.appendChild(element("p", text));
+        });
+
+        if (!cancelled) {
+            const actions = element(
+                "div",
+                undefined,
+                "actions"
+            );
+
+            actions.appendChild(
+                makeButton(
+                    "変更",
+                    "outline",
+                    () => openReservationDialog(reservation.id)
+                )
+            );
+
+            actions.appendChild(
+                makeButton(
+                    "キャンセル",
+                    "danger",
+                    () => cancelReservation(reservation.id)
+                )
+            );
+
+            card.appendChild(actions);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+["filterDate", "filterStatus"].forEach(id => {
+    $(id).addEventListener(
+        "change",
+        renderReservations
+    );
+});
+
+$("searchText").addEventListener(
+    "input",
+    renderReservations
+);
+
+$("clearFilters").addEventListener("click", () => {
+    $("filterDate").value = "";
+    $("filterStatus").value = "all";
+    $("searchText").value = "";
+
+    renderReservations();
+});
+
+function cancelReservation(id) {
+    const reservation = data.reservations.find(
+        item => item.id === id
+    );
+
+    if (!reservation) {
+        return;
+    }
+
+    if (!confirm(
+        reservation.name +
+        " 様の予約をキャンセルしますか？"
+    )) {
+        return;
+    }
+
+    const next = copyData();
+
+    const target = next.reservations.find(
+        item => item.id === id
+    );
+
+    target.status = "cancelled";
+    target.updatedAt = new Date().toISOString();
+
+    if (!commitData(next)) {
+        return;
+    }
+
+    renderReservations();
+    renderAvailability();
+    renderCustomerSlots();
+
+    showMessage(
+        "adminMessage",
+        "予約をキャンセルしました。"
+    );
+}
+
+// ========================================
+// 10. 店舗側からの予約追加・変更
+// ========================================
+
+function openReservationDialog(id = null, date = today()) {
+    editingId = id;
+
+    hideMessage("dialogMessage");
+
+    $("adminReservationForm").reset();
+
+    const reservation = id
+        ? data.reservations.find(item => item.id === id)
+        : null;
+
+    $("dialogTitle").textContent =
+        reservation ? "予約内容の変更" : "予約の追加";
+
+    $("editName").value =
+        reservation ? reservation.name : "";
+
+    $("editPhone").value =
+        reservation ? reservation.phone : "";
+
+    $("editDate").value =
+        reservation ? reservation.date : date || today();
+
+    $("editPeople").value =
+        reservation ? String(reservation.people) : "1";
+
+    $("editDuration").value =
+        String(
+            reservation
+                ? reservation.duration
+                : data.settings.duration
+        );
+
+    $("editNote").value =
+        reservation ? reservation.note : "";
+
+    renderEditTimes(
+        reservation ? reservation.time : ""
+    );
+
+    $("reservationDialog").showModal();
+}
+
+function renderEditTimes(preferredTime = "") {
+    const date = $("editDate").value;
+    const people = Number($("editPeople").value);
+    const duration = Number($("editDuration").value);
+    const select = $("editTime");
+
+    select.replaceChildren();
+
+    const placeholder = element(
+        "option",
+        "予約時間を選択"
+    );
+
+    placeholder.value = "";
+    select.appendChild(placeholder);
+
+    if (!date || closedReason(date)) {
+        return;
+    }
+
+    getTimes(duration).forEach(time => {
+        const free = getBookableSeats(
+            date,
+            time,
+            duration,
+            editingId
+        );
+
+        if (free >= people && !isPast(date, time)) {
+            const option = element(
+                "option",
+                time + "（残り" + free + "名）"
+            );
+
+            option.value = time;
+            select.appendChild(option);
+        }
+    });
+
+    if (
+        Array.from(select.options)
+            .some(option => option.value === preferredTime)
+    ) {
+        select.value = preferredTime;
+    }
+}
+
+["editDate", "editPeople", "editDuration"]
+    .forEach(id => {
+        $(id).addEventListener("change", () => {
+            const previousTime = $("editTime").value;
+            renderEditTimes(previousTime);
+        });
+    });
+
+$("addReservation").addEventListener("click", () => {
+    openReservationDialog(
+        null,
+        $("filterDate").value || today()
+    );
+});
+
+$("closeDialog").addEventListener("click", () => {
+    $("reservationDialog").close();
+});
+
+$("adminReservationForm").addEventListener(
+    "submit",
+    event => {
+        event.preventDefault();
+
+        const reservation = {
+            name: $("editName").value.trim(),
+            phone: $("editPhone").value.trim(),
+            date: $("editDate").value,
+            time: $("editTime").value,
+            people: Number($("editPeople").value),
+            duration: Number($("editDuration").value),
+            note: $("editNote").value.trim()
+        };
+
+        const error = validateReservation(
+            reservation,
+            editingId
+        );
+
+        if (error) {
+            showMessage(
+                "dialogMessage",
+                error,
+                "error"
+            );
+
+            return;
+        }
+
+        const next = copyData();
+        const wasEditing = editingId !== null;
+
+        if (wasEditing) {
+            const index = next.reservations.findIndex(
+                item => item.id === editingId
+            );
+
+            if (index === -1) {
+                showMessage(
+                    "dialogMessage",
+                    "対象の予約が見つかりません。",
+                    "error"
+                );
+
+                return;
+            }
+
+            next.reservations[index] = {
+                ...next.reservations[index],
+                ...reservation,
+                updatedAt: new Date().toISOString()
+            };
+
+        } else {
+            addReservationToState(
+                next,
+                reservation
+            );
+        }
+
+        if (!commitData(next)) {
+            return;
+        }
+
+        $("reservationDialog").close();
+
+        editingId = null;
+
+        renderReservations();
+        renderAvailability();
+        renderCustomerSlots();
+
+        showMessage(
+            "adminMessage",
+            wasEditing
+                ? "予約内容を変更しました。"
+                : "予約を追加しました。"
+        );
+    }
+);
+
+// ========================================
+// 11. 既存予約と設定変更の整合性確認
+// ========================================
+
+function findSettingConflict(state) {
+    const active = state.reservations.filter(
+        item =>
+            item.status === "active" &&
+            item.date >= today()
+    );
+
+    for (const reservation of active) {
+        const start = toMinutes(reservation.time);
+        const end = start + reservation.duration;
+
+        if (
+            reservation.date === today() &&
+            isPast(reservation.date, toTime(end))
+        ) {
+            continue;
+        }
+
+        if (closedReason(reservation.date, state)) {
+            return reservation;
+        }
+
+        if (
+            start < toMinutes(state.settings.open) ||
+            end > toMinutes(state.settings.close)
+        ) {
+            return reservation;
+        }
+
+        for (
+            let minutes = start;
+            minutes < end;
+            minutes += INTERVAL
+        ) {
+            const occupied = getOccupied(
+                reservation.date,
+                minutes,
+                null,
+                state
+            );
+
+            const capacity = getCapacity(
+                reservation.date,
+                minutes,
+                state
+            );
+
+            if (occupied > capacity) {
+                return reservation;
+            }
+        }
+    }
+
+    return null;
+}
+
+function saveSettingsState(next, message) {
+    const conflict = findSettingConflict(next);
+
+    if (conflict) {
+        showMessage(
+            "adminMessage",
+            "設定を変更できません。\n" +
+            "既存の予約と矛盾する設定です。\n" +
+            "対象予約：" +
+            conflict.id + " ／ " +
+            formatDate(conflict.date) + " " +
+            conflict.time + "\n" +
+            "先に対象の予約を確認してください。",
+            "error"
+        );
+
+        $("adminMessage").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        return false;
+    }
+
+    if (!commitData(next)) {
+        return false;
+    }
+
+    refreshHeader();
+    renderSettings();
+    renderAvailability();
+    renderCustomerSlots();
+
+    showMessage("adminMessage", message);
+
+    $("adminMessage").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    return true;
+}
+
+// ========================================
+// 12. 店舗の基本設定
+// ========================================
+
+function renderSettings() {
+    const settings = data.settings;
+
+    $("settingStoreName").value = settings.storeName;
+    $("settingCapacity").value = settings.capacity;
+    $("settingOpen").value = settings.open;
+    $("settingClose").value = settings.close;
+    $("settingDuration").value = String(settings.duration);
+
+    document.querySelectorAll(
+        "#weekdaySettings input"
+    ).forEach(input => {
+        input.checked = settings.closedDays.includes(
+            Number(input.value)
+        );
+    });
+
+    renderHolidays();
+    renderCapacityRules();
+}
+
+$("settingsForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const storeName = $("settingStoreName").value.trim();
+    const capacity = Number($("settingCapacity").value);
+    const open = $("settingOpen").value;
+    const close = $("settingClose").value;
+    const duration = Number($("settingDuration").value);
+
+    const closedDays = Array.from(
+        document.querySelectorAll(
+            "#weekdaySettings input:checked"
+        )
+    ).map(input => Number(input.value));
+
+    if (!storeName) {
+        showMessage(
+            "adminMessage",
+            "店舗名を入力してください。",
+            "error"
+        );
+
+        return;
+    }
+
+    if (
+        !Number.isInteger(capacity) ||
+        capacity < 0 ||
+        capacity > TOTAL_SEATS
+    ) {
+        showMessage(
+            "adminMessage",
+            "受付可能席数は0～10席で設定してください。",
+            "error"
+        );
+
+        return;
+    }
+
+    if (
+        !isHalfHour(open) ||
+        !isHalfHour(close) ||
+        toMinutes(close) <= toMinutes(open)
+    ) {
+        showMessage(
+            "adminMessage",
+            "営業時間は30分単位で、閉店時間を" +
+            "開店時間より後に設定してください。",
+            "error"
+        );
+
+        return;
+    }
+
+    if (toMinutes(close) - toMinutes(open) < duration) {
+        showMessage(
+            "adminMessage",
+            "営業時間が1組あたりの利用時間より短くなっています。",
+            "error"
+        );
+
+        return;
+    }
+
+    const next = copyData();
+
+    next.settings = {
+        storeName,
+        capacity,
+        open,
+        close,
+        duration,
+        closedDays
+    };
+
+    saveSettingsState(
+        next,
+        "基本設定を保存しました。"
+    );
+});
+
+// ========================================
+// 13. 臨時休業日の管理
+// ========================================
+
+function renderHolidays() {
+    const list = $("holidayList");
+
+    list.replaceChildren();
+
+    const holidays = [...data.holidays].sort(
+        (a, b) => a.date.localeCompare(b.date)
+    );
+
+    if (holidays.length === 0) {
+        list.appendChild(
+            element(
+                "p",
+                "臨時休業日の設定はありません。",
+                "small"
+            )
+        );
+
+        return;
+    }
+
+    holidays.forEach(holiday => {
+        const row = element(
+            "div",
+            undefined,
+            "setting-item"
+        );
+
+        row.appendChild(
+            element(
+                "div",
+                formatDate(holiday.date) +
+                " ／ " +
+                (holiday.reason || "臨時休業")
+            )
+        );
+
+        row.appendChild(
+            makeButton(
+                "設定を削除",
+                "secondary",
+                () => {
+                    if (!confirm(
+                        "この休業日設定を削除しますか？"
+                    )) {
+                        return;
+                    }
+
+                    const next = copyData();
+
+                    next.holidays = next.holidays.filter(
+                        item => item.id !== holiday.id
+                    );
+
+                    saveSettingsState(
+                        next,
+                        "臨時休業日を削除しました。"
+                    );
+                }
+            )
+        );
+
+        list.appendChild(row);
+    });
+}
+
+$("holidayForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const date = $("holidayDate").value;
+    const reason = $("holidayReason").value.trim();
+
+    if (!date || date < today()) {
+        showMessage(
+            "adminMessage",
+            "今日以降の日付を指定してください。",
+            "error"
+        );
+
+        return;
+    }
+
+    if (data.holidays.some(item => item.date === date)) {
+        showMessage(
+            "adminMessage",
+            "すでに登録されている休業日です。",
+            "error"
+        );
+
+        return;
+    }
+
+    const next = copyData();
+
+    next.holidays.push({
+        id: createId(),
+        date,
+        reason
+    });
+
+    if (saveSettingsState(
+        next,
+        "臨時休業日を追加しました。"
+    )) {
+        $("holidayForm").reset();
+        $("holidayDate").value = today();
+    }
+});
+
+// ========================================
+// 14. 時間帯別の受付可能席数
+// ========================================
+
+function renderCapacityRules() {
+    const list = $("capacityList");
+
+    list.replaceChildren();
+
+    const rules = [...data.capacityRules].reverse();
+
+    if (rules.length === 0) {
+        list.appendChild(
+            element(
+                "p",
+                "時間帯別の設定はありません。",
+                "small"
+            )
+        );
+
+        return;
+    }
+
+    rules.forEach(rule => {
+        const row = element(
+            "div",
+            undefined,
+            "setting-item"
+        );
+
+        row.appendChild(
+            element(
+                "div",
+                formatDate(rule.date) +
+                " " +
+                rule.start +
+                "～" +
+                rule.end +
+                " ／ " +
+                rule.seats +
+                "席"
+            )
+        );
+
+        row.appendChild(
+            makeButton(
+                "設定を削除",
+                "secondary",
+                () => {
+                    if (!confirm(
+                        "この席数設定を削除しますか？"
+                    )) {
+                        return;
+                    }
+
+                    const next = copyData();
+
+                    next.capacityRules =
+                        next.capacityRules.filter(
+                            item => item.id !== rule.id
+                        );
+
+                    saveSettingsState(
+                        next,
+                        "時間帯別の席数設定を削除しました。"
+                    );
+                }
+            )
+        );
+
+        list.appendChild(row);
+    });
+}
+
+$("capacityForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const date = $("capacityDate").value;
+    const start = $("capacityStart").value;
+    const end = $("capacityEnd").value;
+    const seats = Number($("capacitySeats").value);
+
+    if (!date || date < today()) {
+        showMessage(
+            "adminMessage",
+            "今日以降の日付を指定してください。",
+            "error"
+        );
+
+        return;
+    }
+
+    if (
+        !isHalfHour(start) ||
+        !isHalfHour(end) ||
+        toMinutes(end) <= toMinutes(start) ||
+        toMinutes(start) < toMinutes(data.settings.open) ||
+        toMinutes(end) > toMinutes(data.settings.close)
+    ) {
+        showMessage(
+            "adminMessage",
+            "営業時間内で30分単位の時間帯を指定してください。",
+            "error"
+        );
+
+        return;
+    }
+
+    if (
+        !Number.isInteger(seats) ||
+        seats < 0 ||
+        seats > TOTAL_SEATS
+    ) {
+        showMessage(
+            "adminMessage",
+            "席数は0～10席で指定してください。",
+            "error"
+        );
+
+        return;
+    }
+
+    const next = copyData();
+
+    next.capacityRules.push({
+        id: createId(),
+        date,
+        start,
+        end,
+        seats
+    });
+
+    if (saveSettingsState(
+        next,
+        "時間帯別の受付可能席数を設定しました。"
+    )) {
+        $("capacityForm").reset();
+
+        $("capacityDate").value = today();
+        $("capacityStart").value = data.settings.open;
+        $("capacityEnd").value = data.settings.close;
+        $("capacitySeats").value = data.settings.capacity;
+    }
+});
+
+// ========================================
+// 15. CSV出力
+// ========================================
+
+// CSVをExcel等で開いた際に、入力内容が
+// 数式として実行される危険を減らす処理です。
+
+function csvCell(value, forceText = false) {
+    let text = String(value ?? "");
+
+    if (
+        forceText ||
+        /^[\s\uFEFF]*[=+\-@]/.test(text) ||
+        /^[\t\r\n]/.test(text)
+    ) {
+        text = "'" + text;
+    }
+
+    return '"' +
+        text.replace(/"/g, '""') +
+        '"';
+}
+
+function localDateTime(iso) {
+    if (!iso) {
+        return "";
+    }
+
+    return new Date(iso).toLocaleString("ja-JP");
+}
+
+function exportCSV(reservations) {
+    if (reservations.length === 0) {
+        showMessage(
+            "adminMessage",
+            "出力する予約データがありません。",
+            "error"
+        );
+
+        return;
+    }
+
+    const headers = [
+        "予約番号",
+        "予約日",
+        "開始時間",
+        "終了時間",
+        "利用時間（分）",
+        "お名前",
+        "電話番号",
+        "予約人数",
+        "備考",
+        "予約状況",
+        "登録日時",
+        "最終更新日時"
+    ];
+
+    const rows = [
+        headers.map(value => csvCell(value)).join(",")
+    ];
+
+    reservations.forEach(reservation => {
+        const values = [
+            reservation.id,
+            reservation.date,
+            reservation.time,
+            toTime(
+                toMinutes(reservation.time) +
+                reservation.duration
+            ),
+            reservation.duration,
+            reservation.name,
+            reservation.phone,
+            reservation.people,
+            reservation.note,
+            reservation.status === "active"
+                ? "予約確定"
+                : "キャンセル済",
+            localDateTime(reservation.createdAt),
+            localDateTime(reservation.updatedAt)
+        ];
+
+        rows.push(
+            values.map((value, index) => {
+                return csvCell(value, index === 6);
+            }).join(",")
+        );
+    });
+
+    // UTF-8 BOMを付けて日本語の文字化けを軽減
+
+    const csv = "\uFEFF" + rows.join("\r\n");
+
+    const blob = new Blob(
+        [csv],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "予約一覧_" + today() + ".csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1000);
+
+    showMessage(
+        "adminMessage",
+        reservations.length +
+        "件の予約をCSV出力しました。"
+    );
+}
+
+$("exportFiltered").addEventListener("click", () => {
+    exportCSV(getFilteredReservations());
+});
+
+$("exportAll").addEventListener("click", () => {
+    const sorted = [...data.reservations].sort(
+        (a, b) => (a.date + a.time)
+            .localeCompare(b.date + b.time)
+    );
+
+    exportCSV(sorted);
+});
+
+// ========================================
+// 16. 架空のサンプル予約
+// ========================================
+
+$("sampleButton").addEventListener("click", () => {
+    if (!confirm(
+        "動作確認用の架空の予約を追加しますか？"
+    )) {
+        return;
+    }
+
+    const next = copyData();
+
+    const samples = [
+        {
+            name: "サンプル 花子",
+            phone: "000-0000-0001",
+            people: 2,
+            note: "動作確認用の架空予約"
+        },
+        {
+            name: "サンプル 太郎",
+            phone: "000-0000-0002",
+            people: 4,
+            note: "動作確認用の架空予約"
+        },
+        {
+            name: "サンプル 美咲",
+            phone: "000-0000-0003",
+            people: 3,
+            note: "動作確認用の架空予約"
+        }
+    ];
+
+    let added = 0;
+    let firstDate = "";
+
+    samples.forEach(sample => {
+        let found = false;
+
+        for (
+            let offset = 1;
+            offset <= 30 && !found;
+            offset++
+        ) {
+            const date = addDays(today(), offset);
+
+            if (closedReason(date, next)) {
+                continue;
+            }
+
+            const times = getTimes(
+                next.settings.duration,
+                next
+            );
+
+            for (const time of times) {
+                const free = getBookableSeats(
+                    date,
+                    time,
+                    next.settings.duration,
+                    null,
+                    next
+                );
+
+                if (free >= sample.people) {
+                    addReservationToState(next, {
+                        ...sample,
+                        date,
+                        time,
+                        duration: next.settings.duration
+                    });
+
+                    if (!firstDate) {
+                        firstDate = date;
+                    }
+
+                    added++;
+                    found = true;
+                    break;
+                }
+            }
+        }
+    });
+
+    if (added === 0) {
+        showMessage(
+            "adminMessage",
+            "サンプル予約を登録できる空席がありません。",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!commitData(next)) {
+        return;
+    }
+
+    $("adminDate").value = firstDate;
+
+    showAdminTab("availability");
+
+    showMessage(
+        "adminMessage",
+        "架空のサンプル予約を" +
+        added +
+        "件追加しました。"
+    );
+
+    renderCustomerSlots();
+});
+
+// ========================================
+// 17. 初期表示
+// ========================================
+
+function initialize() {
+    fillPeople($("customerPeople"));
+    fillPeople($("editPeople"));
+
+    $("customerDate").min = today();
+    $("customerDate").value = today();
+
+    $("adminDate").value = today();
+
+    $("holidayDate").min = today();
+    $("holidayDate").value = today();
+
+    $("capacityDate").min = today();
+    $("capacityDate").value = today();
+
+    $("editDate").min = today();
+
+    $("capacityStart").value = data.settings.open;
+    $("capacityEnd").value = data.settings.close;
+    $("capacitySeats").value = data.settings.capacity;
+
+    refreshHeader();
+    renderCustomerSlots();
+    renderAvailability();
+    renderReservations();
+    renderSettings();
+
+    showScreen("customer");
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
