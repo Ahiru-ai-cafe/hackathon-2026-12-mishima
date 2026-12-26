@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>集まりのお知らせカード作成</title>
+
+    <style>
+        /* 画面全体の設定 */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: sans-serif;
+            background-color: #f0f5f2;
+            color: #333333;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        /* 全体の横幅 */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ページのタイトル */
+        h1 {
+            font-size: 28px;
+            text-align: center;
+            color: #356b50;
+        }
+
+        .description {
+            text-align: center;
+            font-size: 16px;
+        }
+
+        /* 入力欄のエリア */
+        .input-area {
+            background-color: #ffffff;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 入力項目 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        /* 入力ボックス */
+        input,
+        textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 2px solid #d4e2d9;
+            border-radius: 8px;
+            font-size: 18px;
+            font-family: inherit;
+            color: #333333;
+            background-color: #ffffff;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: 2px solid #6a9c7e;
+            border-color: #6a9c7e;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* プレビューの見出し */
+        .preview-title {
+            font-size: 22px;
+            text-align: center;
+            margin-top: 32px;
+            color: #356b50;
+        }
+
+        /* お知らせカード */
+        .card {
+            background-color: #ffffff;
+            border: 3px solid #8db99d;
+            border-radius: 20px;
+            padding: 30px 24px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow-wrap: anywhere;
+        }
+
+        /* カード上部の文字 */
+        .card-header {
+            font-size: 18px;
+            letter-spacing: 3px;
+            color: #568369;
+            margin-bottom: 16px;
+        }
+
+        /* 集まりの名前 */
+        .card-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #356b50;
+            margin: 0 0 24px;
+        }
+
+        /* 日時と場所 */
+        .card-info {
+            background-color: #edf5ef;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .card-label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #568369;
+            margin: 0 0 4px;
+        }
+
+        .card-value {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .card-divider {
+            border: none;
+            border-top: 1px solid #c8ddd0;
+            margin: 16px 0;
+        }
+
+        /* ひとこと */
+        .card-message {
+            font-size: 20px;
+            line-height: 1.8;
+            margin: 20px 0 0;
+            white-space: pre-wrap;
+        }
+
+        /* スマートフォン用の設定 */
+        @media (max-width: 480px) {
+
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .input-area {
+                padding: 18px;
+            }
+
+            .card {
+                padding: 24px 16px;
+            }
+
+            .card-name {
+                font-size: 28px;
+            }
+
+            .card-value {
+                font-size: 20px;
+            }
+
+            .card-message {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>お知らせカード作成</h1>
+
+        <p class="description">
+            4つの項目を入力して、<br>
+            集まりのお知らせカードを作りましょう。
+        </p>
+
+        <!-- 入力するエリア -->
+        <div class="input-area">
+
+            <div class="form-group">
+                <label for="eventName">集まりの名前</label>
+                <input
+                    type="text"
+                    id="eventName"
+                    placeholder="例：みんなでお茶会">
+            </div>
+
+            <div class="form-group">
+                <label for="eventDate">日時</label>
+                <input
+                    type="datetime-local"
+                    id="eventDate">
+            </div>
+
+            <div class="form-group">
+                <label for="eventPlace">場所</label>
+                <input
+                    type="text"
+                    id="eventPlace"
+                    placeholder="例：地域交流センター">
+            </div>
+
+            <div class="form-group">
+                <label for="eventMessage">ひとこと</label>
+                <textarea
+                    id="eventMessage"
+                    placeholder="例：楽しくおしゃべりしましょう！"></textarea>
+            </div>
+
+        </div>
+
+        <!-- お知らせカードを表示するエリア -->
+        <h2 class="preview-title">お知らせカード</h2>
+
+        <div class="card">
+
+            <div class="card-header">
+                集まりのご案内
+            </div>
+
+            <h2 class="card-name" id="cardName">
+                集まりの名前
+            </h2>
+
+            <div class="card-info">
+
+                <p class="card-label">日時</p>
+
+                <p class="card-value" id="cardDate">
+                    日時を選択してください
+                </p>
+
+                <hr class="card-divider">
+
+                <p class="card-label">場所</p>
+
+                <p class="card-value" id="cardPlace">
+                    場所を入力してください
+                </p>
+
+            </div>
+
+            <p class="card-message" id="cardMessage">
+                ここにメッセージが表示されます。
+            </p>
+
+        </div>
+
+    </main>
+
+    <script>
+        // 入力欄を取得する
+        const eventName = document.getElementById("eventName");
+        const eventDate = document.getElementById("eventDate");
+        const eventPlace = document.getElementById("eventPlace");
+        const eventMessage = document.getElementById("eventMessage");
+
+        // カードの表示部分を取得する
+        const cardName = document.getElementById("cardName");
+        const cardDate = document.getElementById("cardDate");
+        const cardPlace = document.getElementById("cardPlace");
+        const cardMessage = document.getElementById("cardMessage");
+
+        // 日時を日本語の形式に変換する
+        function formatDate(value) {
+
+            if (!value) {
+                return "日時を選択してください";
+            }
+
+            const date = new Date(value);
+
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+
+            const weekdays = [
+                "日", "月", "火", "水", "木", "金", "土"
+            ];
+
+            const weekday = weekdays[date.getDay()];
+
+            const hour = String(date.getHours()).padStart(2, "0");
+            const minute = String(date.getMinutes()).padStart(2, "0");
+
+            return year + "年" +
+                   month + "月" +
+                   day + "日（" +
+                   weekday + "）" +
+                   hour + ":" + minute;
+        }
+
+        // 入力内容をカードに反映する処理
+        function updateCard() {
+
+            cardName.textContent =
+                eventName.value.trim() || "集まりの名前";
+
+            cardDate.textContent =
+                formatDate(eventDate.value);
+
+            cardPlace.textContent =
+                eventPlace.value.trim() || "場所を入力してください";
+
+            cardMessage.textContent =
+                eventMessage.value.trim() || "ここにメッセージが表示されます。";
+
+        }
+
+        // 入力内容が変わるたびにカードを更新する
+        eventName.addEventListener("input", updateCard);
+        eventDate.addEventListener("input", updateCard);
+        eventDate.addEventListener("change", updateCard);
+        eventPlace.addEventListener("input", updateCard);
+        eventMessage.addEventListener("input", updateCard);
+
+        // 最初のカードを表示する
+        updateCard();
+
+    </script>
+
+</body>
+
+</html>

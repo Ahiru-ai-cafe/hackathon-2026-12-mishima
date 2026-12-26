@@ -1,0 +1,1658 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>集まりの出欠メモ</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f2f6f5;
+            color: #333333;
+            font-family: sans-serif;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #32796e;
+            color: white;
+            padding: 18px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-size: 15px;
+        }
+
+        .summary {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #f2f6f5;
+            padding: 12px;
+            box-shadow: 0 2px 5px #00000015;
+        }
+
+        .counts {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .count {
+            text-align: center;
+            border-radius: 12px;
+            padding: 10px 4px;
+            font-weight: bold;
+        }
+
+        .count strong {
+            display: block;
+            font-size: 30px;
+        }
+
+        .attend {
+            background: #d9f1df;
+            color: #22663a;
+        }
+
+        .absent {
+            background: #fbe0e0;
+            color: #a13b3b;
+        }
+
+        .pending {
+            background: #fff0cb;
+            color: #88620b;
+        }
+
+        main {
+            max-width: 724px;
+            margin: auto;
+            padding: 12px;
+        }
+
+        section {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px #0000000a;
+        }
+
+        h2 {
+            font-size: 21px;
+            color: #32796e;
+            margin: 0 0 15px;
+        }
+
+        h3 {
+            font-size: 18px;
+            margin: 20px 0 10px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 12px 0 5px;
+        }
+
+        input, textarea, select, button {
+            font-family: inherit;
+            font-size: 17px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #b9c8c4;
+            border-radius: 8px;
+            background: white;
+            color: #333333;
+        }
+
+        input {
+            min-height: 48px;
+        }
+
+        input[type="datetime-local"] {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            min-height: 48px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid #32796e;
+            outline-offset: 2px;
+        }
+
+        .primary {
+            width: 100%;
+            background: #32796e;
+            color: white;
+            margin-top: 12px;
+        }
+
+        .primary:hover {
+            background: #256157;
+        }
+
+        .secondary {
+            width: 100%;
+            background: #e3efeb;
+            color: #32796e;
+            margin-top: 12px;
+            border: 1px solid #b9c8c4;
+        }
+
+        .filter-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            margin: 12px 0;
+        }
+
+        .filter-button {
+            background: #f2f6f5;
+            color: #555555;
+            border: 2px solid #dce5e2;
+            padding: 10px 4px;
+            font-size: 16px;
+        }
+
+        .filter-button.active {
+            background: #32796e;
+            color: white;
+            border-color: #32796e;
+        }
+
+        #filterMessage {
+            background: #f2f6f5;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .person {
+            padding: 15px 0;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        .person:last-child {
+            border-bottom: none;
+        }
+
+        .person-name {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .person-actions {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .delete-button {
+            background: #f5e5e5;
+            color: #a13b3b;
+        }
+
+        select.attend {
+            background: #d9f1df;
+        }
+
+        select.absent {
+            background: #fbe0e0;
+        }
+
+        select.pending {
+            background: #fff0cb;
+        }
+
+        textarea {
+            min-height: 210px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .message {
+            font-size: 14px;
+            color: #666666;
+            overflow-wrap: anywhere;
+        }
+
+        #saveMessage {
+            text-align: center;
+            padding: 0 12px 20px;
+        }
+
+        #copyMessage {
+            color: #22663a;
+            font-weight: bold;
+        }
+
+        /* 複数の集まりを管理するためのデザイン */
+
+        .event-manager {
+            border-top: 5px solid #32796e;
+        }
+
+        .event-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .event-actions button {
+            width: 100%;
+            margin: 0;
+        }
+
+        #currentEventTitle {
+            max-width: 700px;
+            margin: 0 auto 8px;
+            text-align: center;
+            color: #32796e;
+            font-size: 16px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        #eventMessage {
+            color: #32796e;
+        }
+
+        /* 参加者の一括登録のデザイン */
+
+        .bulk-area {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #dddddd;
+        }
+
+        #bulkNames {
+            min-height: 150px;
+        }
+
+        #bulkMessage {
+            color: #32796e;
+        }
+
+        @media (max-width: 400px) {
+            section {
+                padding: 14px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .count strong {
+                font-size: 25px;
+            }
+
+            .filter-buttons {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .event-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>集まりの出欠メモ</h1>
+        <p>集まりの出欠をかんたんに管理できます。</p>
+    </header>
+
+    <div class="summary">
+
+        <p id="currentEventTitle">
+            集まりの名前：未入力
+        </p>
+
+        <div class="counts" aria-live="polite">
+
+            <div class="count attend">
+                出席
+                <strong><span id="attendCount">0</span>人</strong>
+            </div>
+
+            <div class="count absent">
+                欠席
+                <strong><span id="absentCount">0</span>人</strong>
+            </div>
+
+            <div class="count pending">
+                未回答
+                <strong><span id="pendingCount">0</span>人</strong>
+            </div>
+
+        </div>
+    </div>
+
+    <main>
+
+        <!-- 新機能：複数の集まりの管理 -->
+
+        <section class="event-manager">
+
+            <h2>集まりの管理</h2>
+
+            <label for="eventSelect">
+                管理する集まりを選ぶ
+            </label>
+
+            <select id="eventSelect"></select>
+
+            <div class="event-actions">
+
+                <button
+                    type="button"
+                    id="newEventButton"
+                    class="primary"
+                >
+                    ＋ 新しい集まり
+                </button>
+
+                <button
+                    type="button"
+                    id="deleteEventButton"
+                    class="delete-button"
+                >
+                    この集まりを削除
+                </button>
+
+            </div>
+
+            <p id="eventCount" class="message"></p>
+
+            <p id="eventMessage" class="message" role="status"></p>
+
+        </section>
+
+        <section>
+
+            <h2>1．集まりの情報</h2>
+
+            <label for="eventName">集まりの名前</label>
+
+            <input
+                type="text"
+                id="eventName"
+                placeholder="例：地域の交流会"
+            >
+
+            <label for="eventDate">日時</label>
+
+            <input
+                type="datetime-local"
+                id="eventDate"
+            >
+
+            <label for="eventPlace">場所</label>
+
+            <input
+                type="text"
+                id="eventPlace"
+                placeholder="例：地域の公民館"
+            >
+
+        </section>
+
+        <section>
+
+            <h2>2．参加者の追加</h2>
+
+            <form id="addForm">
+
+                <label for="personName">参加者の名前</label>
+
+                <input
+                    type="text"
+                    id="personName"
+                    placeholder="例：参加者A"
+                    autocomplete="off"
+                >
+
+                <button type="submit" class="primary">
+                    参加者を追加する
+                </button>
+
+            </form>
+
+            <p id="addMessage" class="message" role="status"></p>
+
+            <!-- 新機能：参加者の一括登録 -->
+
+            <div class="bulk-area">
+
+                <h3>参加者をまとめて追加する</h3>
+
+                <p class="message">
+                    参加者の名前を1行に1人ずつ入力してください。
+                    読点やカンマで区切ることもできます。
+                </p>
+
+                <label for="bulkNames">参加者の名前一覧</label>
+
+                <textarea
+                    id="bulkNames"
+                    placeholder="参加者A&#10;参加者B&#10;参加者C"
+                ></textarea>
+
+                <button
+                    type="button"
+                    id="bulkAddButton"
+                    class="secondary"
+                >
+                    まとめて追加する
+                </button>
+
+                <p
+                    id="bulkMessage"
+                    class="message"
+                    role="status"
+                ></p>
+
+            </div>
+
+        </section>
+
+        <section>
+
+            <h2>3．出欠の確認</h2>
+
+            <p id="totalCount">登録人数：0人</p>
+
+            <p>表示する参加者を選んでください。</p>
+
+            <div
+                class="filter-buttons"
+                role="group"
+                aria-label="出欠の絞り込み"
+            >
+
+                <button
+                    type="button"
+                    class="filter-button active"
+                    data-filter="all"
+                    aria-pressed="true"
+                >
+                    すべて
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-button"
+                    data-filter="attend"
+                    aria-pressed="false"
+                >
+                    出席
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-button"
+                    data-filter="absent"
+                    aria-pressed="false"
+                >
+                    欠席
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-button"
+                    data-filter="pending"
+                    aria-pressed="false"
+                >
+                    未回答
+                </button>
+
+            </div>
+
+            <p
+                id="filterMessage"
+                class="message"
+                role="status"
+            ></p>
+
+            <div id="personList"></div>
+
+        </section>
+
+        <section>
+
+            <h2>4．出欠のまとめ</h2>
+
+            <p class="message">
+                集まりの情報と人数をまとめます。
+                参加者の名前は含まれません。
+            </p>
+
+            <textarea
+                id="summaryText"
+                aria-label="出欠のまとめ"
+                readonly
+            ></textarea>
+
+            <button
+                type="button"
+                id="copyButton"
+                class="primary"
+            >
+                まとめをコピーする
+            </button>
+
+            <p id="copyMessage" role="status"></p>
+
+        </section>
+
+        <p id="saveMessage" class="message" role="status">
+            入力した内容は、このブラウザに自動保存されます。
+        </p>
+
+    </main>
+
+    <script>
+
+        // 以前のアプリで使用していた保存キーです。
+        // 保存済みのデータを引き継ぐために使用します。
+        const STORAGE_KEY = "attendanceMemo_v1";
+
+        // 複数の集まりを保存するための新しい保存キーです。
+        const MULTI_STORAGE_KEY = "attendanceMemo_multi_v1";
+
+        // すべての集まりを管理するデータです。
+        let appData = {
+            currentEventId: "",
+            events: []
+        };
+
+        // 現在選択している集まりのデータです。
+        let data = null;
+
+        // 現在の絞り込み条件です。
+        let currentFilter = "all";
+
+        // 保存データの読み込みに失敗した場合、
+        // 元の保存データを上書きしないための設定です。
+        let storageBlocked = false;
+
+        // HTMLの各項目を取得します。
+        const eventName = document.getElementById("eventName");
+        const eventDate = document.getElementById("eventDate");
+        const eventPlace = document.getElementById("eventPlace");
+
+        const personName = document.getElementById("personName");
+        const personList = document.getElementById("personList");
+        const addForm = document.getElementById("addForm");
+        const addMessage = document.getElementById("addMessage");
+
+        const summaryText = document.getElementById("summaryText");
+        const copyButton = document.getElementById("copyButton");
+        const copyMessage = document.getElementById("copyMessage");
+        const saveMessage = document.getElementById("saveMessage");
+
+        const filterButtons =
+            document.querySelectorAll(".filter-button");
+
+        const filterMessage =
+            document.getElementById("filterMessage");
+
+        // 複数の集まりの管理に使用する項目です。
+        const eventSelect =
+            document.getElementById("eventSelect");
+
+        const newEventButton =
+            document.getElementById("newEventButton");
+
+        const deleteEventButton =
+            document.getElementById("deleteEventButton");
+
+        const eventMessage =
+            document.getElementById("eventMessage");
+
+        const eventCount =
+            document.getElementById("eventCount");
+
+        const currentEventTitle =
+            document.getElementById("currentEventTitle");
+
+        // 一括登録に使用する項目です。
+        const bulkNames =
+            document.getElementById("bulkNames");
+
+        const bulkAddButton =
+            document.getElementById("bulkAddButton");
+
+        const bulkMessage =
+            document.getElementById("bulkMessage");
+
+        // 集まりごとに異なるIDを作成します。
+        function createId() {
+
+            if (
+                window.crypto &&
+                typeof window.crypto.randomUUID === "function"
+            ) {
+                return window.crypto.randomUUID();
+            }
+
+            return Date.now().toString(36) +
+                "-" +
+                Math.random().toString(36).slice(2);
+
+        }
+
+        // 空の集まりを作成します。
+        function createEvent(name = "") {
+
+            return {
+                id: createId(),
+                eventName: name,
+                eventDate: "",
+                eventPlace: "",
+                people: []
+            };
+
+        }
+
+        // 保存されていた集まりのデータを確認します。
+        function normalizeEvent(savedEvent) {
+
+            if (
+                !savedEvent ||
+                typeof savedEvent !== "object" ||
+                Array.isArray(savedEvent)
+            ) {
+                throw new Error("集まりのデータ形式が正しくありません。");
+            }
+
+            return {
+                id:
+                    typeof savedEvent.id === "string" &&
+                    savedEvent.id !== ""
+                    ? savedEvent.id
+                    : createId(),
+
+                eventName:
+                    typeof savedEvent.eventName === "string"
+                    ? savedEvent.eventName
+                    : "",
+
+                eventDate:
+                    typeof savedEvent.eventDate === "string"
+                    ? savedEvent.eventDate
+                    : "",
+
+                eventPlace:
+                    typeof savedEvent.eventPlace === "string"
+                    ? savedEvent.eventPlace
+                    : "",
+
+                people:
+                    Array.isArray(savedEvent.people)
+                    ? savedEvent.people.filter(person =>
+                        person &&
+                        typeof person.name === "string" &&
+                        ["attend", "absent", "pending"]
+                            .includes(person.status)
+                    )
+                    : []
+            };
+
+        }
+
+        // 保存されている内容を読み込みます。
+        function loadData() {
+
+            let needsInitialSave = false;
+
+            try {
+
+                // まず、新しい保存形式のデータを探します。
+                const savedMultiData =
+                    localStorage.getItem(MULTI_STORAGE_KEY);
+
+                if (savedMultiData !== null) {
+
+                    const parsed = JSON.parse(savedMultiData);
+
+                    if (
+                        !parsed ||
+                        !Array.isArray(parsed.events) ||
+                        parsed.events.length === 0
+                    ) {
+                        throw new Error(
+                            "保存データを読み込めませんでした。"
+                        );
+                    }
+
+                    appData.events =
+                        parsed.events.map(normalizeEvent);
+
+                    appData.currentEventId =
+                        parsed.currentEventId;
+
+                } else {
+
+                    // 新しいデータがない場合は、
+                    // 以前のアプリの保存データを探します。
+                    const savedOldData =
+                        localStorage.getItem(STORAGE_KEY);
+
+                    if (savedOldData !== null) {
+
+                        const parsedOldData =
+                            JSON.parse(savedOldData);
+
+                        // 以前の集まりをそのまま引き継ぎます。
+                        const oldEvent =
+                            normalizeEvent(parsedOldData);
+
+                        appData.events = [oldEvent];
+
+                        appData.currentEventId =
+                            oldEvent.id;
+
+                        eventMessage.textContent =
+                            "以前の集まりと参加者の情報を読み込みました。";
+
+                    } else {
+
+                        // 初めて使う場合は空の集まりを作ります。
+                        const firstEvent = createEvent();
+
+                        appData.events = [firstEvent];
+
+                        appData.currentEventId =
+                            firstEvent.id;
+
+                    }
+
+                    needsInitialSave = true;
+
+                }
+
+            } catch (error) {
+
+                // 読み込みに失敗しても、
+                // 元の保存データは削除・上書きしません。
+                storageBlocked = true;
+
+                const firstEvent = createEvent();
+
+                appData.events = [firstEvent];
+
+                appData.currentEventId = firstEvent.id;
+
+                saveMessage.textContent =
+                    "保存した内容を読み込めませんでした。" +
+                    "元のデータを保護するため、自動保存を停止しています。";
+
+            }
+
+            // 現在選択している集まりを取得します。
+            data = appData.events.find(
+                event => event.id === appData.currentEventId
+            );
+
+            // 選択中の集まりが見つからない場合は、
+            // 最初の集まりを表示します。
+            if (!data) {
+
+                data = appData.events[0];
+
+                appData.currentEventId = data.id;
+
+            }
+
+            // 最初の保存または旧データの引き継ぎを行います。
+            if (needsInitialSave && !storageBlocked) {
+
+                saveData();
+
+            }
+
+            // 集まりの選択欄と入力欄を更新します。
+            renderEventSelect();
+            loadEventFields();
+
+        }
+
+        // 現在の内容をブラウザに保存します。
+        function saveData() {
+
+            if (storageBlocked) {
+
+                saveMessage.textContent =
+                    "元の保存データを保護するため、自動保存を停止しています。";
+
+                return false;
+
+            }
+
+            try {
+
+                // 複数の集まりを新しい保存キーに保存します。
+                localStorage.setItem(
+                    MULTI_STORAGE_KEY,
+                    JSON.stringify(appData)
+                );
+
+                // 以前の保存キーのデータは変更しません。
+
+                saveMessage.textContent =
+                    "入力した内容は、このブラウザに保存されています。";
+
+                return true;
+
+            } catch (error) {
+
+                saveMessage.textContent =
+                    "内容を保存できませんでした。" +
+                    "ブラウザの設定をご確認ください。";
+
+                return false;
+
+            }
+
+        }
+
+        // 集まりの選択欄を更新します。
+        function renderEventSelect() {
+
+            eventSelect.replaceChildren();
+
+            appData.events.forEach(function(event, index) {
+
+                const option = document.createElement("option");
+
+                option.value = event.id;
+
+                let label =
+                    event.eventName.trim() ||
+                    "名前未入力の集まり " + (index + 1);
+
+                if (event.eventDate) {
+
+                    label += " ／ " +
+                        formatDate(event.eventDate);
+
+                }
+
+                option.textContent = label;
+
+                eventSelect.appendChild(option);
+
+            });
+
+            eventSelect.value = appData.currentEventId;
+
+            eventCount.textContent =
+                "保存している集まり：" +
+                appData.events.length +
+                "件";
+
+        }
+
+        // 現在の集まりの情報を入力欄に表示します。
+        function loadEventFields() {
+
+            eventName.value = data.eventName;
+            eventDate.value = data.eventDate;
+            eventPlace.value = data.eventPlace;
+
+        }
+
+        // 集まりを切り替えたときに画面を更新します。
+        function refreshEventScreen() {
+
+            loadEventFields();
+
+            personName.value = "";
+            bulkNames.value = "";
+
+            addMessage.textContent = "";
+            bulkMessage.textContent = "";
+            copyMessage.textContent = "";
+
+            // 切り替え直後は全員を表示します。
+            currentFilter = "all";
+
+            updateFilterButtons();
+
+            renderEventSelect();
+            renderPeople();
+            updateSummary();
+
+        }
+
+        // 集まりを切り替えます。
+        eventSelect.addEventListener("change", function() {
+
+            const selectedEvent = appData.events.find(
+                event => event.id === eventSelect.value
+            );
+
+            if (!selectedEvent) {
+                return;
+            }
+
+            // 未登録の名前が入力されている場合は確認します。
+            if (
+                personName.value.trim() !== "" ||
+                bulkNames.value.trim() !== ""
+            ) {
+
+                const confirmed = window.confirm(
+                    "まだ登録していない参加者名があります。" +
+                    "集まりを切り替えてもよろしいですか？"
+                );
+
+                if (!confirmed) {
+
+                    eventSelect.value = appData.currentEventId;
+
+                    return;
+
+                }
+
+            }
+
+            appData.currentEventId = selectedEvent.id;
+
+            data = selectedEvent;
+
+            saveData();
+
+            refreshEventScreen();
+
+            eventMessage.textContent =
+                "集まりを切り替えました。";
+
+        });
+
+        // 新しい集まりを追加します。
+        newEventButton.addEventListener("click", function() {
+
+            if (
+                personName.value.trim() !== "" ||
+                bulkNames.value.trim() !== ""
+            ) {
+
+                const confirmed = window.confirm(
+                    "まだ登録していない参加者名があります。" +
+                    "新しい集まりを作成してもよろしいですか？"
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+            }
+
+            const name = window.prompt(
+                "新しい集まりの名前を入力してください。"
+            );
+
+            // キャンセルされた場合は何もしません。
+            if (name === null) {
+                return;
+            }
+
+            if (name.trim() === "") {
+
+                eventMessage.textContent =
+                    "集まりの名前を入力してください。";
+
+                return;
+
+            }
+
+            // 現在の集まりを残したまま、新しく追加します。
+            const newEvent = createEvent(name.trim());
+
+            appData.events.push(newEvent);
+
+            appData.currentEventId = newEvent.id;
+
+            data = newEvent;
+
+            const saved = saveData();
+
+            refreshEventScreen();
+
+            eventMessage.textContent = saved
+                ? "新しい集まりを作成しました。"
+                : "新しい集まりを作成しましたが、保存できていません。";
+
+            eventDate.focus();
+
+        });
+
+        // 選択中の集まりを削除します。
+        deleteEventButton.addEventListener("click", function() {
+
+            // 最後の1件は削除できないようにします。
+            if (appData.events.length <= 1) {
+
+                eventMessage.textContent =
+                    "最後の1件は削除できません。" +
+                    "必要な場合は新しい集まりを作成してください。";
+
+                return;
+
+            }
+
+            const name =
+                data.eventName.trim() || "名前未入力の集まり";
+
+            const confirmed = window.confirm(
+                "「" + name + "」を削除しますか？\n\n" +
+                "この集まりの参加者と出欠情報も削除されます。\n" +
+                "削除した集まりは、このアプリから元に戻せません。"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            // 削除前の状態を保持します。
+            const previousEvents = appData.events;
+            const previousId = appData.currentEventId;
+            const previousData = data;
+
+            // 選択中の集まりだけを削除します。
+            appData.events = appData.events.filter(
+                event => event.id !== previousId
+            );
+
+            data = appData.events[0];
+
+            appData.currentEventId = data.id;
+
+            // 保存に失敗した場合は削除を取り消します。
+            if (!saveData()) {
+
+                appData.events = previousEvents;
+                appData.currentEventId = previousId;
+                data = previousData;
+
+                eventMessage.textContent =
+                    "保存できなかったため、削除を取り消しました。";
+
+                return;
+
+            }
+
+            refreshEventScreen();
+
+            eventMessage.textContent =
+                "集まりを削除しました。";
+
+        });
+
+        // 集まりの情報が変更されたときに保存します。
+        function updateEvent() {
+
+            data.eventName = eventName.value;
+            data.eventDate = eventDate.value;
+            data.eventPlace = eventPlace.value;
+
+            saveData();
+
+            renderEventSelect();
+            updateSummary();
+
+        }
+
+        eventName.addEventListener("input", updateEvent);
+        eventDate.addEventListener("input", updateEvent);
+        eventPlace.addEventListener("input", updateEvent);
+
+        // 絞り込みボタンの表示を更新します。
+        function updateFilterButtons() {
+
+            filterButtons.forEach(function(item) {
+
+                const isActive =
+                    item.dataset.filter === currentFilter;
+
+                item.classList.toggle("active", isActive);
+
+                item.setAttribute(
+                    "aria-pressed",
+                    String(isActive)
+                );
+
+            });
+
+        }
+
+        // 絞り込みボタンが押されたときの処理です。
+        filterButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                currentFilter = button.dataset.filter;
+
+                updateFilterButtons();
+
+                // 一覧だけを更新します。
+                // 保存データは変更しません。
+                renderPeople();
+
+            });
+
+        });
+
+        // 参加者を1人追加します。
+        addForm.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const name = personName.value.trim();
+
+            // 名前が空の場合は追加しません。
+            if (name === "") {
+
+                addMessage.textContent =
+                    "参加者の名前を入力してください。";
+
+                personName.focus();
+
+                return;
+
+            }
+
+            // 最初の出欠は未回答にします。
+            data.people.push({
+                name: name,
+                status: "pending"
+            });
+
+            personName.value = "";
+
+            addMessage.textContent =
+                "参加者を追加しました。";
+
+            // 絞り込み中に表示されない場合は案内します。
+            if (
+                currentFilter !== "all" &&
+                currentFilter !== "pending"
+            ) {
+
+                addMessage.textContent =
+                    "参加者を追加しました。" +
+                    "「すべて」または「未回答」で確認できます。";
+
+            }
+
+            saveData();
+
+            renderPeople();
+            updateSummary();
+
+            personName.focus();
+
+        });
+
+        // 参加者をまとめて追加します。
+        bulkAddButton.addEventListener("click", function() {
+
+            const text = bulkNames.value;
+
+            // 改行、読点、半角カンマ、全角カンマで分割します。
+            const names = text
+                .split(/[\r\n、,，]+/)
+                .map(name => name.trim())
+                .filter(name => name !== "");
+
+            if (names.length === 0) {
+
+                bulkMessage.textContent =
+                    "参加者の名前を入力してください。";
+
+                bulkNames.focus();
+
+                return;
+
+            }
+
+            // 入力された名前を順番に追加します。
+            // 同姓同名の人も登録できるように、
+            // 重複した名前は自動削除しません。
+            names.forEach(function(name) {
+
+                data.people.push({
+                    name: name,
+                    status: "pending"
+                });
+
+            });
+
+            bulkNames.value = "";
+
+            bulkMessage.textContent =
+                names.length +
+                "人の参加者を追加しました。";
+
+            if (
+                currentFilter !== "all" &&
+                currentFilter !== "pending"
+            ) {
+
+                bulkMessage.textContent +=
+                    "「すべて」または「未回答」で確認できます。";
+
+            }
+
+            saveData();
+
+            renderPeople();
+            updateSummary();
+
+        });
+
+        // 参加者の一覧を表示します。
+        function renderPeople() {
+
+            personList.replaceChildren();
+
+            // 絞り込み後の表示人数を計算します。
+            const visibleCount = data.people.filter(
+                person =>
+                    currentFilter === "all" ||
+                    person.status === currentFilter
+            ).length;
+
+            // 絞り込み条件の日本語名です。
+            const filterLabels = {
+                all: "すべて",
+                attend: "出席",
+                absent: "欠席",
+                pending: "未回答"
+            };
+
+            // 現在の表示条件と人数を表示します。
+            filterMessage.textContent =
+                "表示：" +
+                filterLabels[currentFilter] +
+                "（" +
+                visibleCount +
+                "人／全" +
+                data.people.length +
+                "人）";
+
+            // 参加者が1人も登録されていない場合です。
+            if (data.people.length === 0) {
+
+                const emptyMessage =
+                    document.createElement("p");
+
+                emptyMessage.textContent =
+                    "参加者はまだ登録されていません。";
+
+                emptyMessage.className = "message";
+
+                personList.appendChild(emptyMessage);
+
+                return;
+
+            }
+
+            // 絞り込み条件に該当する人がいない場合です。
+            if (visibleCount === 0) {
+
+                const emptyMessage =
+                    document.createElement("p");
+
+                emptyMessage.textContent =
+                    "該当する参加者はいません。";
+
+                emptyMessage.className = "message";
+
+                personList.appendChild(emptyMessage);
+
+                return;
+
+            }
+
+            data.people.forEach(function(person, index) {
+
+                // 絞り込み条件に合わない人は表示しません。
+                // データそのものは削除しません。
+                if (
+                    currentFilter !== "all" &&
+                    person.status !== currentFilter
+                ) {
+                    return;
+                }
+
+                const row = document.createElement("div");
+
+                row.className = "person";
+
+                const name = document.createElement("div");
+
+                name.className = "person-name";
+
+                // 入力された名前を文字として表示します。
+                name.textContent = person.name;
+
+                const actions = document.createElement("div");
+
+                actions.className = "person-actions";
+
+                // 出欠を選択する欄を作ります。
+                const select = document.createElement("select");
+
+                select.setAttribute(
+                    "aria-label",
+                    person.name + "の出欠"
+                );
+
+                const options = [
+                    { value: "attend", label: "出席" },
+                    { value: "absent", label: "欠席" },
+                    { value: "pending", label: "未回答" }
+                ];
+
+                options.forEach(function(item) {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = item.value;
+                    option.textContent = item.label;
+
+                    select.appendChild(option);
+
+                });
+
+                select.value = person.status;
+                select.className = person.status;
+
+                // 出欠が変更されたときの処理です。
+                select.addEventListener("change", function() {
+
+                    person.status = select.value;
+                    select.className = person.status;
+
+                    saveData();
+
+                    updateSummary();
+
+                    // 絞り込み中は一覧も更新します。
+                    if (currentFilter !== "all") {
+
+                        renderPeople();
+
+                    }
+
+                });
+
+                // 削除ボタンを作ります。
+                const deleteButton =
+                    document.createElement("button");
+
+                deleteButton.type = "button";
+
+                deleteButton.textContent = "削除";
+
+                deleteButton.className = "delete-button";
+
+                deleteButton.setAttribute(
+                    "aria-label",
+                    person.name + "を削除する"
+                );
+
+                // 削除する前に確認します。
+                deleteButton.addEventListener(
+                    "click",
+                    function() {
+
+                        const confirmed = window.confirm(
+                            person.name +
+                            "さんを削除してもよろしいですか？"
+                        );
+
+                        if (confirmed) {
+
+                            data.people.splice(index, 1);
+
+                            saveData();
+
+                            renderPeople();
+                            updateSummary();
+
+                        }
+
+                    }
+                );
+
+                actions.appendChild(select);
+                actions.appendChild(deleteButton);
+
+                row.appendChild(name);
+                row.appendChild(actions);
+
+                personList.appendChild(row);
+
+            });
+
+        }
+
+        // 日時を日本語の読みやすい形式に変換します。
+        function formatDate(value) {
+
+            if (!value) {
+                return "未入力";
+            }
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return "未入力";
+            }
+
+            const weekdays = [
+                "日", "月", "火", "水", "木", "金", "土"
+            ];
+
+            const year = date.getFullYear();
+
+            const month = date.getMonth() + 1;
+
+            const day = date.getDate();
+
+            const weekday = weekdays[date.getDay()];
+
+            const hour = date.getHours();
+
+            const minute =
+                String(date.getMinutes()).padStart(2, "0");
+
+            return year + "年" +
+                month + "月" +
+                day + "日（" +
+                weekday + "）" +
+                hour + ":" + minute;
+
+        }
+
+        // 人数と出欠のまとめを更新します。
+        // 現在の集まりに登録されている全員を集計します。
+        // 絞り込み条件は集計に影響しません。
+        function updateSummary() {
+
+            const attend = data.people.filter(
+                person => person.status === "attend"
+            ).length;
+
+            const absent = data.people.filter(
+                person => person.status === "absent"
+            ).length;
+
+            const pending = data.people.filter(
+                person => person.status === "pending"
+            ).length;
+
+            document.getElementById("attendCount")
+                .textContent = attend;
+
+            document.getElementById("absentCount")
+                .textContent = absent;
+
+            document.getElementById("pendingCount")
+                .textContent = pending;
+
+            document.getElementById("totalCount")
+                .textContent =
+                    "登録人数：" +
+                    data.people.length +
+                    "人";
+
+            // 画面上部に現在の集まりの名前を表示します。
+            currentEventTitle.textContent =
+                "集まりの名前：" +
+                (data.eventName.trim() || "未入力");
+
+            // 参加者の名前を含めずに文章を作ります。
+            summaryText.value = [
+                "【集まりの出欠状況】",
+                "",
+                "集まりの名前：" +
+                    (data.eventName.trim() || "未入力"),
+                "日時：" + formatDate(data.eventDate),
+                "場所：" +
+                    (data.eventPlace.trim() || "未入力"),
+                "",
+                "出席：" + attend + "人",
+                "欠席：" + absent + "人",
+                "未回答：" + pending + "人",
+                "",
+                "以上が現在の出欠状況です。"
+            ].join("\n");
+
+            copyMessage.textContent = "";
+
+        }
+
+        // まとめた文章をコピーします。
+        copyButton.addEventListener("click", async function() {
+
+            let copied = false;
+
+            try {
+
+                if (
+                    navigator.clipboard &&
+                    window.isSecureContext
+                ) {
+
+                    await navigator.clipboard.writeText(
+                        summaryText.value
+                    );
+
+                    copied = true;
+
+                }
+
+            } catch (error) {
+
+                copied = false;
+
+            }
+
+            // 通常のコピーができない環境でも試します。
+            if (!copied) {
+
+                summaryText.focus();
+
+                summaryText.select();
+
+                summaryText.setSelectionRange(
+                    0,
+                    summaryText.value.length
+                );
+
+                try {
+
+                    copied = document.execCommand("copy");
+
+                } catch (error) {
+
+                    copied = false;
+
+                }
+
+            }
+
+            if (copied) {
+
+                copyMessage.textContent =
+                    "まとめをコピーしました。";
+
+            } else {
+
+                copyMessage.textContent =
+                    "自動コピーができませんでした。" +
+                    "選択された文章を手動でコピーしてください。";
+
+            }
+
+        });
+
+        // アプリを開いたときに実行します。
+        loadData();
+
+        updateFilterButtons();
+
+        renderPeople();
+
+        updateSummary();
+
+    </script>
+
+</body>
+</html>
