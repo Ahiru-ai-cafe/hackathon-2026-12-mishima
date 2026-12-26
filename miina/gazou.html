@@ -1,0 +1,1936 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram投稿画像メーカー</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f5f7;
+    color: #333;
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+    line-height: 1.6;
+}
+
+header {
+    background: #ffffff;
+    padding: 24px 16px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+header p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: #666;
+}
+
+.container {
+    max-width: 1250px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.panel {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    min-width: 0;
+}
+
+h2 {
+    font-size: 20px;
+    margin: 0 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+h3 {
+    font-size: 17px;
+    margin-top: 26px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+input,
+textarea,
+select,
+button {
+    font-family: inherit;
+    font-size: 16px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="time"],
+textarea,
+select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    background: #fff;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 2px solid #7aa9a0;
+    outline-offset: 1px;
+}
+
+input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px dashed #aaa;
+    border-radius: 8px;
+    background: #fafafa;
+}
+
+.date-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+}
+
+.color-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+input[type="color"] {
+    width: 54px;
+    height: 43px;
+    padding: 3px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.color-row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.range-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.range-value {
+    color: #39796e;
+    font-weight: bold;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #39796e;
+    cursor: pointer;
+}
+
+.preview-panel {
+    position: sticky;
+    top: 20px;
+}
+
+.canvas-wrap {
+    width: 100%;
+    background: #eee;
+    border: 1px solid #ddd;
+    line-height: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+}
+
+.image-size {
+    text-align: center;
+    color: #666;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-weight: bold;
+    max-width: 100%;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.download-button {
+    background: #39796e;
+    color: #fff;
+    width: 100%;
+    font-size: 17px;
+    margin-top: 10px;
+}
+
+.secondary-button {
+    background: #edf1f3;
+    color: #444;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.remove-button {
+    background: #f4eeee;
+    color: #a04444;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+}
+
+.button-row button {
+    flex: 1;
+    min-width: 0;
+}
+
+.help {
+    font-size: 12px;
+    color: #777;
+    margin: 6px 0;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    font-size: 13px;
+    color: #39796e;
+    text-align: center;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.warning {
+    font-size: 13px;
+    color: #a04444;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    padding: 24px 16px;
+    color: #777;
+    font-size: 12px;
+}
+
+@media (max-width: 800px) {
+    .container {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 12px;
+        gap: 16px;
+    }
+
+    .preview-panel {
+        position: static;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 360px) {
+    .date-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .button-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Instagram投稿画像メーカー</h1>
+    <p>イベントやお知らせの正方形画像を簡単に作成</p>
+</header>
+
+<main class="container">
+
+    <section class="panel">
+
+        <h2>1. 掲載内容の入力</h2>
+
+        <div class="field">
+            <label for="title">タイトル</label>
+            <input type="text" id="title"
+                maxlength="100"
+                placeholder="イベントの名前">
+        </div>
+
+        <div class="field">
+            <div class="date-row">
+                <div>
+                    <label for="date">開催日</label>
+                    <input type="date" id="date">
+                </div>
+
+                <div>
+                    <label for="startTime">開始時間</label>
+                    <input type="time" id="startTime">
+                </div>
+
+                <div>
+                    <label for="endTime">終了時間</label>
+                    <input type="time" id="endTime">
+                </div>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="place">場所</label>
+            <input type="text" id="place"
+                maxlength="150"
+                placeholder="開催場所">
+        </div>
+
+        <div class="field">
+            <label for="description">内容</label>
+            <textarea id="description"
+                maxlength="600"
+                placeholder="イベントの内容を入力してください"></textarea>
+        </div>
+
+        <div class="field">
+            <label for="contact">問い合わせ先</label>
+            <textarea id="contact"
+                maxlength="200"
+                placeholder="電話番号やメールアドレスなど"></textarea>
+        </div>
+
+        <div class="field">
+            <label for="imageFile">掲載する画像</label>
+
+            <input type="file" id="imageFile"
+                accept="image/png,image/jpeg,image/webp,image/gif">
+
+            <p class="help">
+                画像は切り取らず、全体が収まるように表示します。
+            </p>
+
+            <p class="help" id="imageName">
+                画像が選択されていません。
+            </p>
+
+            <button type="button" id="removeImage"
+                class="remove-button">
+                画像を削除
+            </button>
+        </div>
+
+        <h2>2. デザインの設定</h2>
+
+        <div class="field">
+            <label for="borderColor">枠の色</label>
+
+            <div class="color-row">
+                <input type="color" id="borderColor"
+                    value="#70968A">
+
+                <input type="text" id="borderColorCode"
+                    value="#70968A"
+                    maxlength="7"
+                    aria-label="枠のカラーコード">
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="backgroundColor">塗りつぶし色</label>
+
+            <div class="color-row">
+                <input type="color" id="backgroundColor"
+                    value="#FFF9EF">
+
+                <input type="text" id="backgroundColorCode"
+                    value="#FFF9EF"
+                    maxlength="7"
+                    aria-label="塗りつぶしのカラーコード">
+            </div>
+        </div>
+
+        <!-- 追加：タイトル専用の文字色 -->
+
+        <div class="field">
+            <label for="titleColor">タイトルの文字色</label>
+
+            <div class="color-row">
+                <input type="color" id="titleColor"
+                    value="#33443E">
+
+                <input type="text" id="titleColorCode"
+                    value="#33443E"
+                    maxlength="7"
+                    aria-label="タイトルのカラーコード">
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="textColor">文字の色</label>
+
+            <div class="color-row">
+                <input type="color" id="textColor"
+                    value="#33443E">
+
+                <input type="text" id="textColorCode"
+                    value="#33443E"
+                    maxlength="7"
+                    aria-label="文字のカラーコード">
+            </div>
+        </div>
+
+        <p class="help">
+            カラーコードは #FFFFFF のように入力してください。
+        </p>
+
+        <h3>文字の大きさ</h3>
+
+        <div class="field">
+            <label class="range-label" for="titleSize">
+                タイトル
+                <span class="range-value" id="titleSizeValue"></span>
+            </label>
+
+            <input type="range" id="titleSize"
+                min="30" max="100" value="66">
+        </div>
+
+        <div class="field">
+            <label class="range-label" for="infoSize">
+                日時・場所
+                <span class="range-value" id="infoSizeValue"></span>
+            </label>
+
+            <input type="range" id="infoSize"
+                min="18" max="60" value="36">
+        </div>
+
+        <div class="field">
+            <label class="range-label" for="descriptionSize">
+                内容
+                <span class="range-value" id="descriptionSizeValue"></span>
+            </label>
+
+            <input type="range" id="descriptionSize"
+                min="18" max="50" value="32">
+        </div>
+
+        <!-- 追加：本文の文字揃え -->
+
+        <div class="field">
+            <label for="descriptionAlign">本文の文字揃え</label>
+
+            <select id="descriptionAlign">
+                <option value="left">左揃え</option>
+                <option value="center">中央揃え</option>
+                <option value="right">右揃え</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label class="range-label" for="contactSize">
+                問い合わせ先
+                <span class="range-value" id="contactSizeValue"></span>
+            </label>
+
+            <input type="range" id="contactSize"
+                min="16" max="40" value="25">
+        </div>
+
+        <h3>枠と画像の設定</h3>
+
+        <div class="field">
+            <label class="range-label" for="borderWidth">
+                枠の太さ
+                <span class="range-value" id="borderWidthValue"></span>
+            </label>
+
+            <input type="range" id="borderWidth"
+                min="0" max="40" value="12">
+        </div>
+
+        <div class="field">
+            <label class="range-label" for="cornerRadius">
+                枠の角の丸み
+                <span class="range-value" id="cornerRadiusValue"></span>
+            </label>
+
+            <input type="range" id="cornerRadius"
+                min="0" max="100" value="30">
+        </div>
+
+        <div class="field">
+            <label class="range-label" for="imageHeight">
+                画像の高さ
+                <span class="range-value" id="imageHeightValue"></span>
+            </label>
+
+            <input type="range" id="imageHeight"
+                min="100" max="650" value="360">
+        </div>
+
+        <div class="field">
+            <label class="range-label" for="padding">
+                内側の余白
+                <span class="range-value" id="paddingValue"></span>
+            </label>
+
+            <input type="range" id="padding"
+                min="25" max="100" value="50">
+        </div>
+
+        <div class="button-row">
+            <button type="button" id="sampleButton"
+                class="secondary-button">
+                見本を表示
+            </button>
+
+            <button type="button" id="resetButton"
+                class="secondary-button">
+                リセット
+            </button>
+        </div>
+
+        <p class="status" id="saveStatus" aria-live="polite"></p>
+
+    </section>
+
+    <section class="panel preview-panel">
+
+        <h2>3. プレビュー・画像保存</h2>
+
+        <div class="canvas-wrap">
+            <canvas id="preview"
+                width="1080"
+                height="1080"
+                aria-label="Instagram投稿画像のプレビュー">
+            </canvas>
+        </div>
+
+        <p class="image-size">
+            出力サイズ：1080 × 1080 px（正方形）
+        </p>
+
+        <p class="warning" id="layoutWarning"
+            role="status"></p>
+
+        <button type="button" id="downloadButton"
+            class="download-button">
+            PNG画像を保存
+        </button>
+
+        <p class="help">
+            入力内容やデザインを変更すると、
+            プレビューに自動で反映されます。
+        </p>
+
+        <p class="help">
+            文字が多い場合は、文字サイズや画像の高さを
+            調整してください。
+        </p>
+
+        <p class="help">
+            入力内容は、このブラウザ内に保存されます。
+            外部に送信されることはありません。
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    Instagram投稿画像メーカー
+</footer>
+
+<script>
+"use strict";
+
+const SIZE = 1080;
+
+const STORAGE_KEY = "instagramImageMaker_v1";
+
+const canvas = document.getElementById("preview");
+
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+let uploadedImage = null;
+let imageData = "";
+let savedImageName = "";
+let imageRequestId = 0;
+let saveTimer = null;
+let layoutFits = true;
+
+const textFields = [
+    "title",
+    "date",
+    "startTime",
+    "endTime",
+    "place",
+    "description",
+    "contact"
+];
+
+const colorFields = [
+    "borderColor",
+    "backgroundColor",
+    "titleColor",
+    "textColor"
+];
+
+const rangeFields = [
+    "titleSize",
+    "infoSize",
+    "descriptionSize",
+    "contactSize",
+    "borderWidth",
+    "cornerRadius",
+    "imageHeight",
+    "padding"
+];
+
+const allFields = [
+    ...textFields,
+    ...colorFields,
+    ...rangeFields,
+    "descriptionAlign"
+];
+
+const defaults = {
+    title: "",
+    date: "",
+    startTime: "",
+    endTime: "",
+    place: "",
+    description: "",
+    contact: "",
+    borderColor: "#70968A",
+    backgroundColor: "#FFF9EF",
+    titleColor: "#33443E",
+    textColor: "#33443E",
+    titleSize: 66,
+    infoSize: 36,
+    descriptionSize: 32,
+    contactSize: 25,
+    borderWidth: 12,
+    cornerRadius: 30,
+    imageHeight: 360,
+    padding: 50,
+    descriptionAlign: "left"
+};
+
+const fontFamily =
+    '"Hiragino Sans", "Yu Gothic", Meiryo, sans-serif';
+
+function setFont(size, bold = false) {
+    ctx.font =
+        `${bold ? "bold" : "normal"} ${size}px ${fontFamily}`;
+}
+
+function validColor(value) {
+    return /^#[0-9a-fA-F]{6}$/.test(value);
+}
+
+function updateRangeLabels() {
+    rangeFields.forEach(id => {
+        $(id + "Value").textContent =
+            $(id).value + " px";
+    });
+}
+
+function syncColorCodes() {
+    colorFields.forEach(id => {
+        $(id + "Code").value =
+            $(id).value.toUpperCase();
+    });
+}
+
+function applyValues(values) {
+    allFields.forEach(id => {
+        if (Object.prototype.hasOwnProperty.call(values, id)) {
+            $(id).value = values[id];
+        }
+    });
+
+    syncColorCodes();
+    updateRangeLabels();
+}
+
+function roundedPath(x, y, width, height, radius) {
+
+    const r = Math.max(
+        0,
+        Math.min(radius, width / 2, height / 2)
+    );
+
+    ctx.beginPath();
+
+    ctx.moveTo(x + r, y);
+
+    ctx.lineTo(x + width - r, y);
+
+    ctx.quadraticCurveTo(
+        x + width, y,
+        x + width, y + r
+    );
+
+    ctx.lineTo(x + width, y + height - r);
+
+    ctx.quadraticCurveTo(
+        x + width, y + height,
+        x + width - r, y + height
+    );
+
+    ctx.lineTo(x + r, y + height);
+
+    ctx.quadraticCurveTo(
+        x, y + height,
+        x, y + height - r
+    );
+
+    ctx.lineTo(x, y + r);
+
+    ctx.quadraticCurveTo(
+        x, y,
+        x + r, y
+    );
+
+    ctx.closePath();
+}
+
+function wrapText(text, maxWidth) {
+
+    if (!text) {
+        return [];
+    }
+
+    const result = [];
+
+    const paragraphs = String(text)
+        .replace(/\r\n/g, "\n")
+        .split("\n");
+
+    paragraphs.forEach(paragraph => {
+
+        if (paragraph === "") {
+            result.push("");
+            return;
+        }
+
+        let line = "";
+
+        for (const character of Array.from(paragraph)) {
+
+            const testLine = line + character;
+
+            if (
+                ctx.measureText(testLine).width > maxWidth &&
+                line !== ""
+            ) {
+                result.push(line);
+                line = character;
+            } else {
+                line = testLine;
+            }
+        }
+
+        result.push(line);
+    });
+
+    return result;
+}
+
+function formatDate(value) {
+
+    if (!value) {
+        return "";
+    }
+
+    const parts = value.split("-").map(Number);
+
+    if (parts.length !== 3) {
+        return "";
+    }
+
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
+
+    const date = new Date(year, month - 1, day);
+
+    const weekdays = [
+        "日", "月", "火", "水", "木", "金", "土"
+    ];
+
+    return `${year}年${month}月${day}日` +
+        `（${weekdays[date.getDay()]}）`;
+}
+
+function formatDateTime() {
+
+    const date = formatDate($("date").value);
+    const start = $("startTime").value;
+    const end = $("endTime").value;
+
+    let time = "";
+
+    if (start && end) {
+        time = `${start}〜${end}`;
+    } else if (start) {
+        time = `${start}〜`;
+    } else if (end) {
+        time = `〜${end}`;
+    }
+
+    return [date, time].filter(Boolean).join("  ");
+}
+
+function makeTextBlock(
+    text,
+    size,
+    bold,
+    maxWidth,
+    align = "center",
+    gap = 0
+) {
+
+    if (!text || !text.trim()) {
+        return null;
+    }
+
+    setFont(size, bold);
+
+    const lines = wrapText(text, maxWidth);
+
+    const lineHeight = size * 1.35;
+
+    return {
+        lines,
+        size,
+        bold,
+        align,
+        lineHeight,
+        height: lines.length * lineHeight,
+        gap
+    };
+}
+
+function drawTextBlock(block, x, y, width, color) {
+
+    setFont(block.size, block.bold);
+
+    ctx.fillStyle = color;
+    ctx.textBaseline = "top";
+    ctx.textAlign = block.align;
+
+    // 左揃え・中央揃え・右揃えに対応
+
+    let textX;
+
+    if (block.align === "left") {
+
+        textX = x;
+
+    } else if (block.align === "right") {
+
+        textX = x + width;
+
+    } else {
+
+        textX = x + width / 2;
+    }
+
+    block.lines.forEach((line, index) => {
+
+        ctx.fillText(
+            line,
+            textX,
+            y + index * block.lineHeight
+        );
+    });
+
+    return y + block.height + block.gap;
+}
+
+function drawContainedImage(image, x, y, width, height) {
+
+    const ratio = Math.min(
+        width / image.naturalWidth,
+        height / image.naturalHeight
+    );
+
+    const drawWidth = image.naturalWidth * ratio;
+
+    const drawHeight = image.naturalHeight * ratio;
+
+    const drawX = x + (width - drawWidth) / 2;
+
+    const drawY = y + (height - drawHeight) / 2;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    ctx.drawImage(
+        image,
+        drawX,
+        drawY,
+        drawWidth,
+        drawHeight
+    );
+}
+
+function drawImagePlaceholder(x, y, width, height) {
+
+    ctx.save();
+
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = $("textColor").value;
+
+    roundedPath(x, y, width, height, 15);
+    ctx.fill();
+
+    ctx.restore();
+
+    ctx.fillStyle = $("textColor").value;
+
+    setFont(28);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+        "ここに画像が表示されます",
+        x + width / 2,
+        y + height / 2
+    );
+}
+
+function drawPreview() {
+
+    ctx.clearRect(0, 0, SIZE, SIZE);
+
+    const backgroundColor =
+        $("backgroundColor").value;
+
+    const borderColor =
+        $("borderColor").value;
+
+    const titleColor =
+        $("titleColor").value;
+
+    const textColor =
+        $("textColor").value;
+
+    const borderWidth =
+        Number($("borderWidth").value);
+
+    const radius =
+        Number($("cornerRadius").value);
+
+    const padding =
+        Number($("padding").value);
+
+    const imageHeight =
+        Number($("imageHeight").value);
+
+    const titleSize =
+        Number($("titleSize").value);
+
+    const infoSize =
+        Number($("infoSize").value);
+
+    const descriptionSize =
+        Number($("descriptionSize").value);
+
+    const contactSize =
+        Number($("contactSize").value);
+
+    const descriptionAlign =
+        ["left", "center", "right"].includes(
+            $("descriptionAlign").value
+        )
+        ? $("descriptionAlign").value
+        : "left";
+
+    const inset = 14;
+
+    const frameSize = SIZE - inset * 2;
+
+    const contentX = inset + borderWidth + padding;
+
+    const contentWidth = SIZE - contentX * 2;
+
+    const contentTop = contentX;
+
+    const contentBottom = SIZE - contentX;
+
+    const availableHeight = contentBottom - contentTop;
+
+    // 画像の背景色
+
+    ctx.fillStyle = backgroundColor;
+
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    // 外枠
+
+    if (borderWidth > 0) {
+
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = borderWidth;
+
+        roundedPath(
+            inset + borderWidth / 2,
+            inset + borderWidth / 2,
+            frameSize - borderWidth,
+            frameSize - borderWidth,
+            radius
+        );
+
+        ctx.stroke();
+    }
+
+    // 掲載する文字の準備
+
+    const title = makeTextBlock(
+        $("title").value.trim(),
+        titleSize,
+        true,
+        contentWidth,
+        "center",
+        24
+    );
+
+    const dateTime = formatDateTime();
+
+    const dateBlock = makeTextBlock(
+        dateTime ? "日時：" + dateTime : "",
+        infoSize,
+        true,
+        contentWidth,
+        "center",
+        12
+    );
+
+    const place = $("place").value.trim();
+
+    const placeBlock = makeTextBlock(
+        place ? "場所：" + place : "",
+        infoSize,
+        true,
+        contentWidth,
+        "center",
+        22
+    );
+
+    // 本文だけ選択した文字揃えを適用
+
+    const description = makeTextBlock(
+        $("description").value.trim(),
+        descriptionSize,
+        false,
+        contentWidth,
+        descriptionAlign,
+        20
+    );
+
+    const contact = $("contact").value.trim();
+
+    const contactBlock = makeTextBlock(
+        contact ? "お問い合わせ\n" + contact : "",
+        contactSize,
+        false,
+        contentWidth,
+        "center",
+        0
+    );
+
+    const blocks = [
+        title,
+        dateBlock,
+        placeBlock,
+        description,
+        contactBlock
+    ].filter(Boolean);
+
+    const imageGap = 25;
+
+    const totalTextHeight = blocks.reduce(
+        (sum, block) => sum + block.height + block.gap,
+        0
+    );
+
+    const totalHeight =
+        totalTextHeight + imageHeight + imageGap;
+
+    layoutFits = totalHeight <= availableHeight;
+
+    // はみ出す場合は保存前に調整を案内
+
+    if (!layoutFits) {
+
+        $("layoutWarning").textContent =
+            "内容が画像内に収まりません。" +
+            "文字サイズ・画像の高さ・余白を小さくするか、" +
+            "文章を短くしてください。";
+
+    } else if (!uploadedImage) {
+
+        $("layoutWarning").textContent =
+            "画像が未選択です。保存するときは" +
+            "画像の位置が空白になります。";
+
+    } else {
+
+        $("layoutWarning").textContent = "";
+    }
+
+    // 枠の内側だけに描画する
+
+    ctx.save();
+
+    ctx.beginPath();
+
+    ctx.rect(
+        contentX,
+        contentTop,
+        contentWidth,
+        availableHeight
+    );
+
+    ctx.clip();
+
+    // タイトル専用の文字色を適用
+
+    let y = contentTop;
+
+    if (title) {
+
+        y = drawTextBlock(
+            title,
+            contentX,
+            y,
+            contentWidth,
+            titleColor
+        );
+    }
+
+    // 掲載画像
+
+    if (uploadedImage) {
+
+        drawContainedImage(
+            uploadedImage,
+            contentX,
+            y,
+            contentWidth,
+            imageHeight
+        );
+
+    } else {
+
+        drawImagePlaceholder(
+            contentX,
+            y,
+            contentWidth,
+            imageHeight
+        );
+    }
+
+    y += imageHeight + imageGap;
+
+    // 日時・場所・内容・問い合わせ先
+
+    [
+        dateBlock,
+        placeBlock,
+        description,
+        contactBlock
+    ].filter(Boolean).forEach(block => {
+
+        y = drawTextBlock(
+            block,
+            contentX,
+            y,
+            contentWidth,
+            textColor
+        );
+    });
+
+    ctx.restore();
+}
+
+function saveData() {
+
+    const data = {};
+
+    allFields.forEach(id => {
+        data[id] = $(id).value;
+    });
+
+    data.imageData = imageData;
+    data.imageName = savedImageName;
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(data)
+        );
+
+        $("saveStatus").textContent =
+            "入力内容を自動保存しました。";
+
+    } catch (error) {
+
+        // 画像が大きく保存できない場合は文字情報を保存
+
+        try {
+
+            data.imageData = "";
+            data.imageName = "";
+
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(data)
+            );
+
+            $("saveStatus").textContent =
+                "文字と設定は保存しました。" +
+                "画像は再選択が必要です。";
+
+        } catch (secondError) {
+
+            $("saveStatus").textContent =
+                "ブラウザに自動保存できませんでした。";
+        }
+    }
+}
+
+function scheduleSave() {
+
+    clearTimeout(saveTimer);
+
+    saveTimer = setTimeout(saveData, 300);
+}
+
+function refresh() {
+
+    updateRangeLabels();
+
+    drawPreview();
+
+    scheduleSave();
+}
+
+function restoreData() {
+
+    applyValues(defaults);
+
+    try {
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) {
+
+            drawPreview();
+            return;
+        }
+
+        const data = JSON.parse(saved);
+
+        // 以前の保存データを引き継ぐ
+        // タイトル色が未設定の場合は従来の文字色を使用
+
+        if (!validColor(data.titleColor || "")) {
+
+            data.titleColor =
+                validColor(data.textColor || "")
+                ? data.textColor
+                : defaults.titleColor;
+        }
+
+        // 以前の本文は左揃えだったため、その設定を維持
+
+        if (
+            !["left", "center", "right"].includes(
+                data.descriptionAlign
+            )
+        ) {
+            data.descriptionAlign = "left";
+        }
+
+        applyValues(data);
+
+        if (
+            typeof data.imageData === "string" &&
+            data.imageData.startsWith("data:image/")
+        ) {
+
+            const requestId = ++imageRequestId;
+
+            const image = new Image();
+
+            image.onload = function() {
+
+                if (requestId !== imageRequestId) {
+                    return;
+                }
+
+                uploadedImage = image;
+
+                imageData = data.imageData;
+
+                savedImageName =
+                    data.imageName || "保存済み画像";
+
+                $("imageName").textContent =
+                    savedImageName;
+
+                drawPreview();
+            };
+
+            image.onerror = function() {
+
+                if (requestId !== imageRequestId) {
+                    return;
+                }
+
+                uploadedImage = null;
+                imageData = "";
+
+                $("imageName").textContent =
+                    "画像を再選択してください。";
+
+                drawPreview();
+            };
+
+            image.src = data.imageData;
+        }
+
+        $("saveStatus").textContent =
+            "前回の入力内容を読み込みました。";
+
+    } catch (error) {
+
+        $("saveStatus").textContent =
+            "保存内容を読み込めませんでした。";
+    }
+
+    drawPreview();
+}
+
+function clearImage() {
+
+    imageRequestId++;
+
+    uploadedImage = null;
+
+    imageData = "";
+
+    savedImageName = "";
+
+    $("imageFile").value = "";
+
+    $("imageName").textContent =
+        "画像が選択されていません。";
+}
+
+function resizeUploadedImage(image) {
+
+    // 保存容量を抑えるため、最大1600pxに調整する
+
+    const maxSize = 1600;
+
+    const ratio = Math.min(
+        1,
+        maxSize / Math.max(
+            image.naturalWidth,
+            image.naturalHeight
+        )
+    );
+
+    const tempCanvas = document.createElement("canvas");
+
+    tempCanvas.width = Math.max(
+        1,
+        Math.round(image.naturalWidth * ratio)
+    );
+
+    tempCanvas.height = Math.max(
+        1,
+        Math.round(image.naturalHeight * ratio)
+    );
+
+    const tempCtx = tempCanvas.getContext("2d");
+
+    tempCtx.imageSmoothingEnabled = true;
+    tempCtx.imageSmoothingQuality = "high";
+
+    tempCtx.drawImage(
+        image,
+        0,
+        0,
+        tempCanvas.width,
+        tempCanvas.height
+    );
+
+    // PNG形式で透明部分を保持する
+
+    return tempCanvas.toDataURL("image/png");
+}
+
+$("imageFile").addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    const allowedTypes = [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        alert(
+            "PNG、JPEG、WebP、GIF形式の画像を選択してください。"
+        );
+
+        this.value = "";
+        return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+
+        alert("20MB以下の画像を選択してください。");
+
+        this.value = "";
+        return;
+    }
+
+    const requestId = ++imageRequestId;
+
+    const reader = new FileReader();
+
+    $("imageName").textContent = "画像を読み込み中です。";
+
+    reader.onload = function() {
+
+        if (requestId !== imageRequestId) {
+            return;
+        }
+
+        const original = new Image();
+
+        original.onload = function() {
+
+            if (requestId !== imageRequestId) {
+                return;
+            }
+
+            try {
+
+                const resizedData =
+                    resizeUploadedImage(original);
+
+                const resizedImage = new Image();
+
+                resizedImage.onload = function() {
+
+                    if (requestId !== imageRequestId) {
+                        return;
+                    }
+
+                    uploadedImage = resizedImage;
+
+                    imageData = resizedData;
+
+                    savedImageName = file.name;
+
+                    $("imageName").textContent =
+                        file.name;
+
+                    refresh();
+                };
+
+                resizedImage.onerror = function() {
+
+                    if (requestId !== imageRequestId) {
+                        return;
+                    }
+
+                    $("imageName").textContent =
+                        "画像の変換に失敗しました。";
+                };
+
+                resizedImage.src = resizedData;
+
+            } catch (error) {
+
+                $("imageName").textContent =
+                    "画像を処理できませんでした。";
+            }
+        };
+
+        original.onerror = function() {
+
+            if (requestId !== imageRequestId) {
+                return;
+            }
+
+            $("imageName").textContent =
+                "画像を読み込めませんでした。";
+        };
+
+        original.src = reader.result;
+    };
+
+    reader.onerror = function() {
+
+        if (requestId !== imageRequestId) {
+            return;
+        }
+
+        $("imageName").textContent =
+            "ファイルの読み込みに失敗しました。";
+    };
+
+    reader.readAsDataURL(file);
+});
+
+$("removeImage").addEventListener("click", function() {
+
+    clearImage();
+
+    refresh();
+});
+
+textFields.forEach(id => {
+
+    $(id).addEventListener("input", refresh);
+
+    $(id).addEventListener("change", refresh);
+});
+
+rangeFields.forEach(id => {
+
+    $(id).addEventListener("input", refresh);
+});
+
+// 追加：本文の文字揃えを変更したときに反映
+
+$("descriptionAlign").addEventListener(
+    "change",
+    refresh
+);
+
+colorFields.forEach(id => {
+
+    const picker = $(id);
+
+    const codeInput = $(id + "Code");
+
+    picker.addEventListener("input", function() {
+
+        codeInput.value =
+            picker.value.toUpperCase();
+
+        refresh();
+    });
+
+    codeInput.addEventListener("input", function() {
+
+        const value = this.value.trim();
+
+        if (validColor(value)) {
+
+            picker.value = value;
+
+            this.setCustomValidity("");
+
+            refresh();
+
+        } else {
+
+            this.setCustomValidity(
+                "カラーコードを #FFFFFF の形式で入力してください。"
+            );
+        }
+    });
+
+    codeInput.addEventListener("blur", function() {
+
+        if (!validColor(this.value.trim())) {
+
+            this.value =
+                picker.value.toUpperCase();
+        }
+
+        this.setCustomValidity("");
+    });
+});
+
+function createSampleImage() {
+
+    const sampleCanvas =
+        document.createElement("canvas");
+
+    sampleCanvas.width = 1000;
+    sampleCanvas.height = 450;
+
+    const s = sampleCanvas.getContext("2d");
+
+    // 架空のイベント用イラスト
+
+    s.fillStyle = "#E5EFE7";
+    s.fillRect(0, 0, 1000, 450);
+
+    // 太陽
+
+    s.fillStyle = "#F5D68A";
+
+    s.beginPath();
+    s.arc(800, 100, 55, 0, Math.PI * 2);
+    s.fill();
+
+    // 丘
+
+    s.fillStyle = "#A8C4A2";
+
+    s.beginPath();
+    s.moveTo(0, 300);
+    s.quadraticCurveTo(250, 110, 500, 300);
+    s.quadraticCurveTo(750, 130, 1000, 290);
+    s.lineTo(1000, 450);
+    s.lineTo(0, 450);
+    s.closePath();
+    s.fill();
+
+    s.fillStyle = "#719D80";
+
+    s.beginPath();
+    s.moveTo(0, 370);
+    s.quadraticCurveTo(350, 220, 650, 370);
+    s.quadraticCurveTo(850, 290, 1000, 350);
+    s.lineTo(1000, 450);
+    s.lineTo(0, 450);
+    s.closePath();
+    s.fill();
+
+    // マルシェのテント
+
+    for (let i = 0; i < 3; i++) {
+
+        const x = 160 + i * 270;
+
+        s.fillStyle = "#FFF9EF";
+        s.fillRect(x, 255, 150, 130);
+
+        s.fillStyle = [
+            "#D99B83",
+            "#E8C67A",
+            "#8CAAB0"
+        ][i];
+
+        s.beginPath();
+        s.moveTo(x - 20, 255);
+        s.lineTo(x + 75, 175);
+        s.lineTo(x + 170, 255);
+        s.closePath();
+        s.fill();
+
+        s.fillStyle = "#B39476";
+        s.fillRect(x + 10, 325, 130, 15);
+
+        s.fillStyle = "#FFFFFF";
+        s.fillRect(x + 20, 275, 110, 35);
+    }
+
+    return sampleCanvas.toDataURL("image/png");
+}
+
+$("sampleButton").addEventListener("click", function() {
+
+    if (!confirm(
+        "現在の入力内容を架空の見本データに置き換えますか？"
+    )) {
+        return;
+    }
+
+    clearImage();
+
+    applyValues({
+        ...defaults,
+        title: "春のひだまりマルシェ",
+        date: "2027-04-18",
+        startTime: "10:00",
+        endTime: "15:00",
+        place: "ひだまり交流広場",
+        description:
+            "手づくり雑貨やお菓子が集まる小さなマルシェ。\n" +
+            "ワークショップも開催します。\n" +
+            "お気軽に遊びに来てください。",
+        contact: "sample@example.com",
+        imageHeight: 330
+    });
+
+    const requestId = ++imageRequestId;
+
+    const sampleData = createSampleImage();
+
+    const sampleImage = new Image();
+
+    sampleImage.onload = function() {
+
+        if (requestId !== imageRequestId) {
+            return;
+        }
+
+        uploadedImage = sampleImage;
+
+        imageData = sampleData;
+
+        savedImageName = "架空のマルシェ見本画像";
+
+        $("imageName").textContent =
+            savedImageName;
+
+        refresh();
+    };
+
+    sampleImage.src = sampleData;
+
+    refresh();
+});
+
+$("resetButton").addEventListener("click", function() {
+
+    if (!confirm(
+        "入力内容とデザイン設定をすべてリセットしますか？"
+    )) {
+        return;
+    }
+
+    clearTimeout(saveTimer);
+
+    clearImage();
+
+    applyValues(defaults);
+
+    try {
+
+        localStorage.removeItem(STORAGE_KEY);
+
+    } catch (error) {
+
+        // 保存機能が利用できない場合も画面はリセットする
+    }
+
+    drawPreview();
+
+    $("saveStatus").textContent =
+        "入力内容をリセットしました。";
+});
+
+$("downloadButton").addEventListener("click", function() {
+
+    drawPreview();
+
+    if (!layoutFits) {
+
+        alert(
+            "内容が画像内に収まっていません。\n" +
+            "文字の大きさ、画像の高さ、余白を調整してください。"
+        );
+
+        return;
+    }
+
+    if (!uploadedImage) {
+
+        if (!confirm(
+            "画像が選択されていません。\n" +
+            "画像部分を空白にして保存しますか？"
+        )) {
+            return;
+        }
+    }
+
+    // 保存用のCanvasを作成する
+
+    const outputCanvas = document.createElement("canvas");
+
+    outputCanvas.width = SIZE;
+    outputCanvas.height = SIZE;
+
+    const outputCtx = outputCanvas.getContext("2d");
+
+    outputCtx.drawImage(canvas, 0, 0);
+
+    // 画像が未選択の場合は案内文字を取り除く
+
+    if (!uploadedImage) {
+
+        const borderWidth =
+            Number($("borderWidth").value);
+
+        const padding =
+            Number($("padding").value);
+
+        const contentX =
+            14 + borderWidth + padding;
+
+        const contentWidth =
+            SIZE - contentX * 2;
+
+        const title = makeTextBlock(
+            $("title").value.trim(),
+            Number($("titleSize").value),
+            true,
+            contentWidth,
+            "center",
+            24
+        );
+
+        const imageY = contentX +
+            (title ? title.height + title.gap : 0);
+
+        outputCtx.fillStyle =
+            $("backgroundColor").value;
+
+        outputCtx.fillRect(
+            contentX,
+            imageY,
+            contentWidth,
+            Number($("imageHeight").value)
+        );
+    }
+
+    // ファイル名を作成
+
+    const rawTitle =
+        $("title").value.trim() || "Instagram投稿画像";
+
+    const safeTitle = rawTitle
+        .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_")
+        .slice(0, 60);
+
+    const filename = safeTitle + "_1080.png";
+
+    outputCanvas.toBlob(function(blob) {
+
+        if (!blob) {
+
+            alert("PNG画像を作成できませんでした。");
+
+            return;
+        }
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = filename;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(function() {
+
+            URL.revokeObjectURL(url);
+
+        }, 60000);
+
+    }, "image/png");
+});
+
+window.addEventListener("pagehide", function() {
+
+    if (saveTimer !== null) {
+
+        clearTimeout(saveTimer);
+
+        saveData();
+    }
+});
+
+// アプリ起動時に保存内容を読み込む
+
+restoreData();
+
+</script>
+
+</body>
+</html>
