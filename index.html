@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みんなの作品 | 三島AIハッカソン</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#fff7e4;color:#3b2618;font:17px/1.65 "Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif;overflow-wrap:anywhere}
+:focus-visible{outline:4px solid #006298;outline-offset:2px}
+svg{stroke:#3b2618;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;fill:#fff9e5}
+.hero{position:relative;overflow:hidden;background:#88d6f5}
+.hero svg{display:block;width:100%;height:auto}
+h1{position:absolute;top:5%;left:7%;width:46%;margin:0;transform:rotate(-6deg)}
+.hero h1 svg{width:100%;margin:0;overflow:visible;font-weight:900;font-size:56px;fill:#271a12;stroke:white;stroke-width:20;paint-order:stroke;filter:drop-shadow(2px 5px 0 #50788666)}
+h2{line-height:1.4;margin:16px auto}
+p{margin:12px auto;text-wrap:balance}
+:root{--wood:repeating-linear-gradient(4deg,#fff2 0 1px,transparent 2px 7px,#632e1514 8px 9px,transparent 10px 14px),linear-gradient(95deg,#c57b43,#f3bf7a 45%,#cc834c)}
+.alcove{display:flex;align-items:end;justify-content:center;gap:20px;background:linear-gradient(90deg,transparent 18%,#714328 18% 20%,#edc48b 20%,#fff1cb 50%,#edc48b 80%,#714328 80% 82%,transparent 82%),repeating-linear-gradient(#845736 0 3px,transparent 3px 29px),repeating-linear-gradient(90deg,#845736 0 3px,#ffffed 3px 30px);border:7px ridge #975d38;padding:12px}
+.screens{background:repeating-linear-gradient(90deg,#47361b18 0 1px,transparent 1px 4px),linear-gradient(#c0ac60,#f6e9ae);border:4px solid #4f5432;font-size:16px}
+.screen{width:100%;aspect-ratio:3/4;position:relative;overflow:hidden;border:0;border-radius:0;background:repeating-linear-gradient(90deg,#8a7a3a33 0 1px,transparent 1px 5px) bottom/100% 28% no-repeat,linear-gradient(#fffdf0,#ffe7a0 72%,#6b4a2a 72% 73.5%,#d9cd86 73.5%);margin-bottom:6px}
+.painting{position:absolute;inset:0 50% 0 0;overflow:hidden;background:linear-gradient(145deg,#fffefa,#f5e2bc);transition:transform .7s ease-in-out}
+.painting:after{content:"";position:absolute;left:8%;top:52%;width:13px;height:13px;border-radius:50%;background:#24160e;border:3px ridge #cfaa58}
+main,footer{max-width:1100px;margin:auto;text-align:center}
+main>p{padding:0 10px}
+section{margin:24px 1%}
+h3{margin:0;max-width:68%;padding:4px 1em;background:var(--wood);border:3px solid #633d26;border-radius:6px;box-shadow:0 4px #633d26;font-size:clamp(18px,3vw,26px);color:#24160e}
+.screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 2%;padding:18px 2%}
+.work{display:flex;flex-direction:column;align-items:center;color:inherit;text-decoration:none}
+.work:only-child{grid-column:1/-1;width:min(82%,328px);justify-self:center}
+.screen{border:5px solid #281d18;box-shadow:0 4px #694327}
+img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+img[hidden]{display:none}
+.painting svg{display:block;width:200%;height:100%}
+.painting:last-child{inset:0 0 0 50%}
+.painting:last-child svg{margin-left:-100%}
+.painting:last-child:after{left:auto;right:8%}
+.painting:before{content:"";position:absolute;inset:0;box-shadow:inset -2px 0 #281d18}
+.painting:last-child:before{box-shadow:inset 2px 0 #281d18}
+.work:is(:hover,:focus-visible){--slide:6%}
+.work.open{--slide:101%}
+.painting{transform:translateX(calc(-1 * var(--slide,0%)))}
+.painting:last-child{transform:translateX(var(--slide,0%))}
+.sign{width:100%;flex:1;margin-top:6px;padding:8px 5px;background:linear-gradient(125deg,#fffef6,#ffeabb);border:2px solid #633d26;border-radius:8px;box-shadow:0 4px #62391e66;line-height:1.5}
+strong{display:block;color:#822919;font-size:clamp(16px,1.7vw,20px)}
+footer{padding:0 6px 24px}
+footer a{display:inline-block;min-height:44px;padding:10px;color:#124f70;font-size:16px;text-underline-offset:4px}
+@media(max-width:700px){
+  h1{left:3%;top:4%;width:58%}
+  .screens{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.painting{transition:none}}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#64c4f5"/><stop offset=".8" stop-color="#fffbe4"/></linearGradient>
+<linearGradient id="leaf" x2=".3" y2="1"><stop stop-color="#b4cc63"/><stop offset="1" stop-color="#30725b"/></linearGradient>
+<pattern id="boards" width="100" height="15" patternUnits="userSpaceOnUse">
+<path fill="#edb372" d="M0 0H100V15H0Z" stroke="none"/><path d="M0 1H100M4 7Q36 4 48 8T95 7M40 11q10 3 25 0" stroke="#a86038" stroke-width="1.4" fill="none"/></pattern>
+<pattern id="tile" width="20" height="13" patternUnits="userSpaceOnUse">
+<path fill="#587383" stroke-width="2" d="M-1 -2H21V9Q10 16 -1 9Z"/><path d="M4 5L16 5" stroke="#92acb7" stroke-width="2"/></pattern>
+<symbol overflow="visible" id="bush"><path fill="url(#leaf)" d="M0 48Q-6 21 16 25Q19 1 39 12Q55 -10 70 14Q92 3 93 28Q114 22 112 48Z"/><path d="M23 34l6 -6m9 -4l6 -4m12 13l7 -6m13 3l4 3" stroke="#dfe48c"/></symbol>
+<symbol overflow="visible" id="window"><path d="M0 0H86V85H0Z" fill="#81462b"/><path fill="url(#sky)" d="M5 6H81V79H5Z"/><path stroke="#fff" d="M12 44l12 -14m33 35l13 -16"/><path d="M43 0V83M0 23H86M24 24V80M62 24V80M0 52H86M-4 86H90"/></symbol>
+<symbol overflow="visible" id="pine"><path fill="#7ca94d" d="M8 60L3 14L14 8L19 61M18 60L16 0L28 -6L29 58M28 62L31 17L42 11L39 59"/><path d="M6 34l10 -2m2 -10l9 -1m4 17l9 2"/><use href="#bush" transform="translate(-6 34) scale(.52)"/><path fill="#e9b857" d="M0 58H46L41 87H5Z"/><path stroke="#bb3723" stroke-width="6" d="M4 68H42"/></symbol>
+<symbol overflow="visible" id="wing"><path fill="url(#boards)" d="M0 0H282V156H0Z"/><use href="#window" x="22" y="36"/><use href="#window" x="136" y="36"/><path fill="url(#tile)" d="M-26 9Q2 -2 41 -48H280V9Z"/><path d="M-24 11H280M0 146H250" stroke-width="7"/></symbol>
+<symbol overflow="visible" id="flower"><path fill="#ed7365" d="M-7 -10C-6 -23 12 -21 9 -8C23 -11 24 7 11 6C17 19 1 23 -1 11C-10 23 -23 9 -11 4C-25 -1 -18 -16 -7 -10Z"/><circle r="5" fill="#ffd45e"/></symbol>
+<symbol overflow="visible" id="ume-art"><circle cx="98" cy="87" r="39" fill="#f8ce86" stroke="none"/><path fill="#864530" d="M-8 185L41 110L33 60L50 99L96 69L132 65L95 77L54 116L35 150L99 128L31 162L5 206Z"/><use href="#flower" x="39" y="75"/><use href="#flower" x="85" y="81"/><use href="#flower" x="57" y="113"/><use href="#flower" x="107" y="128"/><use href="#flower" x="26" y="153"/><circle cx="126" cy="61" r="7" fill="#de5349"/></symbol>
+<symbol overflow="visible" id="sprig"><path fill="url(#leaf)" d="M0 0Q33 -36 64 -18Q29 -16 0 0Q46 -15 57 25Q26 3 0 0Q35 17 30 46Q10 32 0 0Z"/></symbol>
+<symbol overflow="visible" id="take-art"><path fill="url(#leaf)" d="M20 208L41 9L56 7L39 208ZM94 210L83 48L96 44L111 210Z"/><path d="M29 117l21 3M35 61l19 2M86 130l21 -2M90 181l21 -2"/><use href="#sprig" x="46" y="61"/><use href="#sprig" transform="translate(96 129) scale(-1 1)"/><use href="#sprig" transform="translate(90 89) rotate(-35)"/></symbol>
+<symbol overflow="visible" id="matsu-art"><circle cx="45" cy="67" r="28" fill="#ec9d63" stroke="none"/><path fill="#996044" d="M33 206Q87 170 75 146L17 126L26 117L82 133L109 102L67 68L76 59L132 99L95 147L136 144L141 154L90 163L64 208Z"/><use href="#bush" transform="translate(2 75) scale(.82)"/><use href="#bush" transform="translate(53 57) scale(.88)"/><use href="#bush" transform="translate(7 32) scale(.8)"/><use href="#bush" transform="translate(77 120) scale(.7)"/></symbol>
+</defs></svg>
+<main>
+<header class="hero">
+<svg viewBox="0 0 1000 390" aria-label="雪をかぶった富士山と未の凧。しめ縄と門松を飾った木造校舎です。" role="img">
+<path fill="url(#sky)" stroke="none" d="M0 0H1000V390H0Z"/>
+<path fill="white" stroke="none" d="M0 90Q42 41 77 91Q112 74 137 112H0ZM796 112Q829 81 862 100Q888 58 922 88Q960 34 1000 72V122Z"/>
+<path fill="#769dc4" stroke="#526591" d="M303 212Q535 130 629 38L649 41L666 35L704 39Q796 132 1000 203V240H303Z"/>
+<path fill="#fffefa" stroke="none" d="M541 108L630 39L650 42L668 36L704 40L792 111L729 85L752 119L694 73L674 108L672 67L615 122L635 80L590 105L608 76Z"/>
+<path fill="#b6d5e8" stroke="none" d="M696 46L857 177L786 145L796 164L726 102L750 116Z"/>
+<path fill="#77a997" stroke="#477567" d="M0 163Q77 103 154 159T315 166L776 220Q899 125 1000 158V369H0Z"/>
+<path fill="#f5d494" d="M0 316H1000V400H0Z"/>
+<path fill="#dfac76" stroke="none" d="M451 334L548 334L634 390H366Z"/>
+<g id="tree"><path fill="#825437" d="M114 329L127 140H145L153 329Z"/><use href="#bush" transform="translate(28 118) scale(1.8 2.2)"/><use href="#bush" transform="translate(64 69) scale(1.2 2)"/></g>
+<use href="#tree" transform="translate(1000 15) scale(-1 1)"/>
+<use href="#wing" x="181" y="177"/><use href="#wing" transform="translate(819 177) scale(-1 1)"/>
+<path fill="url(#boards)" d="M387 339V153L500 92L613 153V339Z"/>
+<path fill="#567184" stroke-width="5" d="M350 170L500 74L650 170L625 177L500 98L375 177Z"/>
+<path d="M370 163L500 81L630 163" stroke="#a4c3cc"/>
+<circle cx="500" cy="136" r="27" stroke-width="5"/><path d="M500 118V136L514 142M479 136h2M500 156v-2M520 136h-2"/>
+<rect x="396" y="170" width="208" height="39" rx="4" fill="#fff0b9"/>
+<text x="500" y="198" text-anchor="middle" stroke="none" fill="#422719" font-weight="bold" font-size="23">みしまAIがっこう</text>
+<path fill="url(#tile)" d="M391 212H609L632 239H368Z"/>
+<path fill="#7e4329" d="M435 240H565V340H435Z"/>
+<path fill="url(#sky)" d="M442 247H558V317H442Z"/>
+<path d="M500 243V339M461 247V317M480 247V317M520 247V317M539 247V317M442 281H558M422 340H578V349H422Z"/>
+<path fill="none" stroke-width="12" d="M440 244Q500 276 560 244"/><path fill="none" stroke="#ffce65" stroke-dasharray="6 3" stroke-width="9" d="M440 244Q500 276 560 244"/>
+<path stroke-width="1.5" d="M465 256l12 3 -5 9 6 2 -12 13 3 -11 -7 -1ZM519 259l13 -2 -2 9 6 1 -8 14 -1 -10 -6 2Z"/>
+<circle cx="500" cy="259" r="9" fill="#ed5627"/>
+<use href="#pine" x="382" y="260"/><use href="#pine" x="572" y="260"/>
+<g id="hedge"><use href="#bush" transform="translate(-8 271) scale(2.1)"/><use href="#bush" transform="translate(196 295) scale(1.48)"/><use href="#bush" transform="translate(63 316) scale(1.7)"/></g>
+<use href="#hedge" transform="translate(1000 0) scale(-1 1)"/>
+<g transform="translate(789 55) rotate(18)"><path fill="none" stroke-width="2" d="M0 32Q52 87 5 165"/><path fill="none" stroke="#bd3420" stroke-width="5" d="M-19 31q32 25 0 60M19 31q38 20 22 48"/><rect x="-30" y="-38" width="60" height="74" fill="#fffbd7"/><path stroke="#d74d30" stroke-width="7" d="M-26 -31H26M-26 29H26"/><text y="14" text-anchor="middle" fill="#482419" stroke-width="1" font-size="40">未</text></g>
+</svg><h1><svg viewBox="0 0 510 76" role="img" aria-label="三島AIハッカソン">
+<text x="255" y="58" text-anchor="middle" textLength="490">三島<tspan fill="#ffcf00">AI</tspan>ハッカソン</text></svg></h1></header>
+<h2>みんなの作品</h2>
+<p>襖を開けると、その人の作品に入れます。</p>
+<section>
+<div class="alcove"><h3>honemi1226</h3></div>
+<div class="screens">
+<a class="work" href="apps/honemi1226/index.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/honemi1226.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#ume-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#ume-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>PELAGIC 骨格エディター</strong>写真の骨格をなぞって、Tシャツの絵にします</span>
+</a>
+</div></section>
+<section>
+<div class="alcove"><h3>miina</h3></div>
+<div class="screens">
+<a class="work" href="miina/attenndance.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-attenndance.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#take-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#take-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>集まりの出欠メモ</strong>出席と欠席の人数をまとめます</span>
+</a>
+<a class="work" href="miina/bento.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-bento.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#matsu-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#matsu-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>お弁当注文管理</strong>お弁当の注文を登録して一覧にします</span>
+</a>
+<a class="work" href="miina/gazou.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-gazou.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#ume-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#ume-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>Instagram投稿画像メーカー</strong>お知らせの正方形の画像を作ります</span>
+</a>
+<a class="work" href="miina/jazz/jazz-lead-sheet.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-jazz.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#take-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#take-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>Jazz Lead Sheet</strong>楽器とキーに合わせて譜面を移調します</span>
+</a>
+<a class="work" href="miina/map.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-map.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#matsu-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#matsu-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>訪問ルート作成アプリ</strong>訪問先をまとめて地図で確かめます</span>
+</a>
+<a class="work" href="miina/oshirase.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-oshirase.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#ume-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#ume-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>お知らせカード作成</strong>集まりのお知らせカードを作ります</span>
+</a>
+<a class="work" href="miina/sigen.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-sigen.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#take-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#take-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>地域生活相談ナビ</strong>困りごとから相談先を探します</span>
+</a>
+<a class="work" href="miina/tenki.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-tenki.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#matsu-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#matsu-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>洗濯日和チェック</strong>沼津市の天気から外干しの目安を出します</span>
+</a>
+<a class="work" href="miina/yoyaku.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/miina-yoyaku.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#ume-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#ume-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>店舗予約管理</strong>お店の予約と空席を管理します</span>
+</a>
+</div></section>
+<section>
+<div class="alcove"><h3>takakka</h3></div>
+<div class="screens">
+<a class="work" href="apps/takakka/index.html">
+  <span class="screen" aria-hidden="true">
+    <img src="gakkou/takakka.jpg" alt="" loading="lazy">
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#take-art"/></svg></span>
+    <span class="painting"><svg viewBox="0 0 150 200"><use href="#take-art"/></svg></span>
+  </span>
+  <span class="sign"><strong>IZU Peninsula Guide</strong>地図とカードで伊豆をめぐります</span>
+</a>
+</div></section>
+</main>
+<footer>
+  <a href="https://ahiru-ai-cafe.github.io/hackathon/">ハッカソンの案内</a>
+  <a href="https://ahiru-ai-cafe.github.io/hackathon/day1/">みしまAIがっこう（教材）</a>
+  <a href="https://github.com/Ahiru-ai-cafe/hackathon-2026-12-mishima">GitHubのリポジトリ</a>
+</footer>
+<script>
+const main = document.querySelector('main');
+function handlePhoto(img) {
+  img.addEventListener('error', () => img.hidden = true);
+  if (img.complete && !img.naturalWidth) img.hidden = true;
+}
+main.querySelectorAll('img').forEach(handlePhoto);
+
+let opening = null;
+let timer;
+main.addEventListener('click', event => {
+  const link = event.target.closest('a.work');
+  if (!link || event.button !== 0 || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey || event.defaultPrevented) return;
+  event.preventDefault();
+  if (opening) return;
+  opening = link;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    location.href = link.href;
+    return;
+  }
+  link.classList.add('open');
+  timer = setTimeout(() => location.href = link.href, 880);
+});
+window.addEventListener('pageshow', event => {
+  if (!event.persisted && !opening) return;
+  clearTimeout(timer);
+  opening?.classList.remove('open');
+  opening = null;
+});
+
+const works = [...main.querySelectorAll('.work')];
+const seen = new Set(works.map(link => link.getAttribute('href')));
+seen.add('index.html');
+seen.add('miina/attenndance2.html');
+seen.add('miina/oshirase2.html');
+
+function roomFor(name) {
+  for (const section of main.querySelectorAll('section')) {
+    if (section.querySelector('h3').textContent === name) return section.querySelector('.screens');
+  }
+  const section = document.createElement('section');
+  const alcove = document.createElement('div');
+  alcove.className = 'alcove';
+  const label = document.createElement('h3');
+  label.textContent = name;
+  alcove.append(label);
+  const grid = document.createElement('div');
+  grid.className = 'screens';
+  section.append(alcove, grid);
+  main.append(section);
+  return grid;
+}
+
+let count = works.length;
+async function addWork(raw) {
+  if (typeof raw !== 'string') return;
+  const path = raw.replace(/^\//, '');
+  const parts = path.split('/');
+  if (!path.endsWith('.html') || seen.has(path) ||
+      /^(docs|tests|gakkou)\//.test(path) ||
+      parts.some(part => !part || part === '.' || part === '..')) return;
+  seen.add(path);
+  const href = parts.map(encodeURIComponent).join('/');
+  const response = await fetch(href, {mode:'same-origin'});
+  if (!response.ok) return;
+  const html = await response.text();
+  if (Array.from(html.replace(/\s/g, '')).length < 200) return;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const file = parts.at(-1);
+  const fallback = file === 'index.html' ? parts.at(-2) : file.replace(/\.html$/, '');
+  const app = parts[0] === 'apps' && parts.length >= 3;
+  const owner = app ? (parts[1] === 'miina-12' ? 'miina' : parts[1]) : parts[0];
+  const link = works[count++ % 3].cloneNode(true);
+  link.classList.remove('open');
+  link.setAttribute('href', href);
+  const title = link.querySelector('strong');
+  title.textContent = doc.title.trim() || fallback;
+  link.querySelector('.sign').replaceChildren(title);
+  const img = link.querySelector('img');
+  img.hidden = false;
+  img.src = 'gakkou/' + encodeURIComponent(path.replace(/^apps\//, '')
+    .replace(/\/index\.html$/, '').replace(/\.html$/, '').replaceAll('/', '-')) + '.jpg';
+  handlePhoto(img);
+  roomFor(owner).append(link);
+}
+
+async function discover() {
+  const response = await fetch('sakuhin.json', {cache:'no-cache'});
+  if (!response.ok) return;
+  const paths = await response.json();
+  if (Array.isArray(paths)) await Promise.allSettled(paths.map(addWork));
+}
+discover().catch(() => {});
+</script>
+</body>
+</html>

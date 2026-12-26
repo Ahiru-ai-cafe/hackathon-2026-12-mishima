@@ -1,0 +1,4 @@
+---
+---
+{% assign pages_html = site.static_files | where: "extname", ".html" | map: "path" %}
+{{ pages_html | jsonify }}
