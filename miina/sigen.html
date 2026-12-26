@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地域生活相談ナビ</title>
+
+<style>
+:root {
+    --main: #28796d;
+    --dark: #205e55;
+    --light: #eaf5f1;
+    --background: #f4f7f6;
+    --text: #263c36;
+    --border: #d4e0dc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+header {
+    background: var(--main);
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0;
+}
+
+main {
+    width: 100%;
+    max-width: 950px;
+    margin: auto;
+    padding: 20px 14px 50px;
+}
+
+nav {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+nav button {
+    flex: 1;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    background: var(--main);
+    color: white;
+}
+
+button:hover {
+    background: var(--dark);
+}
+
+button.secondary {
+    background: #e2eae7;
+    color: var(--text);
+}
+
+button.danger {
+    background: #a84242;
+    color: white;
+}
+
+button.full {
+    width: 100%;
+    font-size: 18px;
+}
+
+nav button.active {
+    background: var(--main);
+    color: white;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #00000006;
+}
+
+h2 {
+    font-size: 23px;
+    margin-top: 0;
+}
+
+h3 {
+    font-size: 19px;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 14px 0 6px;
+}
+
+input,
+textarea,
+select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    font: inherit;
+    color: var(--text);
+    background: white;
+    border: 1px solid #b8cbc3;
+    border-radius: 8px;
+}
+
+textarea {
+    min-height: 145px;
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 2px solid #86c8b9;
+    border-color: var(--main);
+}
+
+.help {
+    font-size: 13px;
+    color: #64756e;
+    margin: 6px 0 16px;
+}
+
+.notice {
+    background: var(--light);
+    border-left: 4px solid var(--main);
+    border-radius: 5px;
+    padding: 14px;
+    margin: 16px 0;
+}
+
+.warning {
+    background: #fff0e5;
+    border-left: 4px solid #bd6331;
+    padding: 16px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.emergency {
+    background: #fff0f0;
+    border: 2px solid #bd4040;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    color: #812b2b;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.tag {
+    display: inline-block;
+    background: var(--light);
+    color: var(--dark);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.solution {
+    border-left: 4px solid var(--main);
+    background: #f7faf9;
+    padding: 16px;
+    margin: 12px 0;
+    border-radius: 5px;
+}
+
+.solution h3 {
+    margin-bottom: 8px;
+}
+
+.solution p {
+    margin: 0;
+}
+
+.resource {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.resource h3 {
+    color: var(--dark);
+    margin-bottom: 10px;
+}
+
+.resource p {
+    margin: 5px 0;
+}
+
+a {
+    color: #176d60;
+    text-underline-offset: 3px;
+}
+
+.search-link {
+    display: block;
+    padding: 13px;
+    margin: 8px 0;
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.search-link:hover {
+    background: #dceee7;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.example-button {
+    background: #edf4f0;
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: normal;
+    text-align: left;
+}
+
+.example-button:hover {
+    background: #dceee7;
+}
+
+.category-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.category-options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px;
+    background: #f3f7f5;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.category-options input {
+    width: auto;
+    flex-shrink: 0;
+}
+
+.empty {
+    padding: 20px;
+    text-align: center;
+    color: #65766e;
+    background: #f6f8f7;
+    border-radius: 8px;
+}
+
+footer {
+    text-align: center;
+    color: #64756e;
+    font-size: 13px;
+    padding: 20px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 25px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+
+    nav button {
+        font-size: 14px;
+        padding: 10px 5px;
+    }
+
+    .category-options {
+        grid-template-columns: 1fr;
+    }
+
+    .actions button {
+        flex: 1 1 auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>地域生活相談ナビ</h1>
+    <p>あなたの困りごとから、解決への一歩を探します。</p>
+</header>
+
+<main>
+
+<nav>
+    <button id="consultTab" class="active">
+        困りごと相談
+    </button>
+
+    <button id="adminTab" class="secondary">
+        地域資源の管理
+    </button>
+</nav>
+
+<!-- 相談画面 -->
+
+<section id="consultPage">
+
+    <div class="panel">
+
+        <h2>困りごとを入力してください</h2>
+
+        <form id="consultForm">
+
+            <label for="city">お住まいの地域</label>
+
+            <input
+                id="city"
+                type="text"
+                placeholder="例：沼津市"
+                maxlength="80"
+                required
+            >
+
+            <p class="help">
+                市区町村名を入力してください。
+                全国の地域に対応しています。
+            </p>
+
+            <label for="trouble">困りごと</label>
+
+            <textarea
+                id="trouble"
+                placeholder="どのようなことで困っていますか？"
+                maxlength="3000"
+                required
+            ></textarea>
+
+            <p class="help">
+                氏名や詳しい住所など、個人を特定できる
+                情報は入力しないでください。
+                相談内容は保存されません。
+            </p>
+
+            <button type="submit" class="full">
+                解決案・相談先を探す
+            </button>
+
+            <div class="actions">
+                <button
+                    type="button"
+                    id="clearButton"
+                    class="secondary"
+                >
+                    入力をクリア
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>入力例</h3>
+
+        <p class="help">
+            ボタンを押すと架空の相談事例が入力されます。
+        </p>
+
+        <div class="actions" id="examples"></div>
+
+    </div>
+
+    <div id="results" hidden aria-live="polite">
+
+        <div id="emergencyArea"></div>
+
+        <div class="panel">
+
+            <h2>判定された困りごと</h2>
+
+            <p id="resultSummary"></p>
+
+            <div id="categoryTags" class="tags"></div>
+
+            <p class="help">
+                キーワードによる簡易判定です。
+                専門家による判断ではありません。
+            </p>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>解決に向けた提案</h2>
+
+            <div id="solutions"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>地域の相談窓口・支援機関</h2>
+
+            <div id="resources"></div>
+
+            <p class="help">
+                利用条件、受付時間、最新の連絡先は
+                必ず公式ホームページで確認してください。
+            </p>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Webでさらに地域資源を探す</h2>
+
+            <p>
+                下のリンクを押すと、別のタブで
+                Google検索が開きます。
+            </p>
+
+            <div id="searchLinks"></div>
+
+            <p class="help">
+                検索には地域名と一般的な相談窓口名のみを
+                使用します。入力した相談文章は送信しません。
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- 地域資源管理画面 -->
+
+<section id="adminPage" hidden>
+
+    <div class="panel">
+
+        <h2>地域資源の登録・編集</h2>
+
+        <div class="notice">
+            地域資源を登録すると、次回から相談結果に
+            表示されます。データはこのブラウザ内に保存します。
+            他の端末とは共有されません。
+        </div>
+
+        <form id="resourceForm">
+
+            <input type="hidden" id="editId">
+
+            <label for="resourceCity">地域</label>
+
+            <input
+                id="resourceCity"
+                placeholder="例：沼津市"
+                maxlength="80"
+                required
+            >
+
+            <label for="resourceName">施設・相談窓口名</label>
+
+            <input
+                id="resourceName"
+                maxlength="150"
+                required
+            >
+
+            <label for="resourceAddress">住所</label>
+
+            <input id="resourceAddress" maxlength="250">
+
+            <label for="resourcePhone">電話番号</label>
+
+            <input
+                id="resourcePhone"
+                type="tel"
+                maxlength="40"
+            >
+
+            <label for="resourceUrl">ホームページ</label>
+
+            <input
+                id="resourceUrl"
+                type="url"
+                placeholder="https://..."
+                maxlength="1000"
+            >
+
+            <label for="resourceDescription">支援内容</label>
+
+            <textarea
+                id="resourceDescription"
+                maxlength="1500"
+            ></textarea>
+
+            <label>対応カテゴリー（複数選択可）</label>
+
+            <div
+                id="categoryOptions"
+                class="category-options"
+            ></div>
+
+            <label for="resourceType">データの種類</label>
+
+            <select id="resourceType">
+                <option value="registered">
+                    利用者が登録した情報
+                </option>
+                <option value="sample">
+                    架空の見本データ
+                </option>
+            </select>
+
+            <label for="resourceDate">情報確認日</label>
+
+            <input id="resourceDate" type="date">
+
+            <div class="actions">
+
+                <button type="submit" id="saveButton">
+                    地域資源を登録
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelEdit"
+                    class="secondary"
+                >
+                    入力をクリア
+                </button>
+
+            </div>
+
+            <p id="adminMessage" role="status"></p>
+
+        </form>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>登録済みの地域資源</h2>
+
+        <label for="filterResources">
+            地域・施設名で絞り込む
+        </label>
+
+        <input
+            id="filterResources"
+            placeholder="例：沼津市"
+        >
+
+        <p id="resourceCount"></p>
+
+        <div id="adminList"></div>
+
+        <div class="actions">
+
+            <button id="exportButton">
+                CSV出力
+            </button>
+
+            <button id="importButton" class="secondary">
+                CSV一括追加
+            </button>
+
+            <button id="resetButton" class="danger">
+                初期データに戻す
+            </button>
+
+        </div>
+
+        <input
+            type="file"
+            id="csvFile"
+            accept=".csv,text/csv"
+            hidden
+        >
+
+        <p class="help">
+            CSVを編集して再登録する場合は、
+            UTF-8形式で保存してください。
+            CSVの読み込みは追加登録です。
+            同じ地域・施設名のデータは追加しません。
+            初期化すると追加・編集した情報が消えます。
+        </p>
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    地域生活相談ナビ<br>
+    本アプリは相談先を探すための補助ツールです。
+    支援の利用可否を判定するものではありません。
+</footer>
+
+<script>
+"use strict";
+
+// ==========================================
+// 1. 困りごとの判定ルール
+// ==========================================
+
+const rules = [
+
+    {
+        id: "elderly",
+        name: "高齢者・介護",
+        keywords: [
+            "高齢", "介護", "認知症", "物忘れ",
+            "要介護", "要支援", "老老介護",
+            "介護疲れ", "老人", "デイサービス",
+            "ケアマネ", "独居老人", "老後"
+        ],
+        solutions: [
+            "地域包括支援センターに相談し、本人と家族の生活状況を整理する。",
+            "要介護認定や介護保険サービスの利用について確認する。",
+            "介護者の負担を軽減するため、ショートステイや家族会などの利用を検討する。"
+        ],
+        searches: [
+            "地域包括支援センター",
+            "介護保険 相談",
+            "認知症 家族会"
+        ]
+    },
+
+    {
+        id: "disability",
+        name: "障害福祉",
+        keywords: [
+            "障害", "障がい", "発達障害",
+            "自閉症", "ASD", "ADHD",
+            "知的障害", "身体障害", "精神障害",
+            "合理的配慮", "障害者手帳",
+            "障害年金", "就労継続支援"
+        ],
+        solutions: [
+            "障害福祉の相談窓口で利用できる支援制度を確認する。",
+            "相談支援事業所を利用し、生活上の困りごとを整理する。",
+            "必要に応じて生活支援、就労支援、合理的配慮について相談する。"
+        ],
+        searches: [
+            "障害者基幹相談支援センター",
+            "障害福祉 相談支援事業所",
+            "障害者 就労支援"
+        ]
+    },
+
+    {
+        id: "child",
+        name: "子育て・家庭",
+        keywords: [
+            "子育て", "育児", "子ども", "子供",
+            "こども", "不登校", "保育園",
+            "幼稚園", "妊娠", "出産",
+            "ひとり親", "母子家庭", "父子家庭",
+            "児童", "産後", "ヤングケアラー"
+        ],
+        solutions: [
+            "こども家庭センターなどで家庭や子育ての悩みを相談する。",
+            "子育て支援センターや一時預かりの利用を検討する。",
+            "経済的な負担がある場合は、児童扶養手当などの対象になるか確認する。"
+        ],
+        searches: [
+            "こども家庭センター",
+            "子育て支援センター",
+            "家庭児童相談"
+        ]
+    },
+
+    {
+        id: "money",
+        name: "経済的困窮",
+        keywords: [
+            "生活費", "お金", "借金", "貧困",
+            "生活保護", "困窮", "収入",
+            "家計", "滞納", "食費",
+            "食べ物がない", "食べるものがない",
+            "支払えない", "払えない",
+            "多重債務", "金銭", "電気が止"
+        ],
+        solutions: [
+            "自立相談支援機関で家計や生活の状況を整理する。",
+            "生活保護、住居確保給付金などの利用条件を確認する。",
+            "食料支援や家計改善支援について相談する。"
+        ],
+        searches: [
+            "生活困窮者 自立相談支援",
+            "生活保護 相談窓口",
+            "フードバンク 食料支援"
+        ]
+    },
+
+    {
+        id: "housing",
+        name: "住まい",
+        keywords: [
+            "家賃", "住宅", "住まい", "引っ越し",
+            "退去", "立ち退き", "住む場所",
+            "ホームレス", "空き家", "入居",
+            "保証人", "住居", "家がない"
+        ],
+        solutions: [
+            "居住支援法人や自治体の住宅相談窓口に相談する。",
+            "公営住宅やセーフティネット住宅などを確認する。",
+            "経済的な理由で住居を失うおそれがある場合は、自立相談支援機関に相談する。"
+        ],
+        searches: [
+            "居住支援法人",
+            "住宅相談 公営住宅",
+            "住居確保給付金"
+        ]
+    },
+
+    {
+        id: "work",
+        name: "就労・仕事",
+        keywords: [
+            "仕事", "就職", "転職", "失業",
+            "退職", "無職", "働きたい",
+            "働けない", "働け", "職場",
+            "解雇", "求職", "パワハラ",
+            "給料", "賃金", "残業", "労働"
+        ],
+        solutions: [
+            "ハローワークなどで就職や職業訓練について相談する。",
+            "すぐに働くことが難しい場合は、就労準備支援などを検討する。",
+            "職場でのトラブルについては、総合労働相談コーナーなどに相談する。"
+        ],
+        searches: [
+            "ハローワーク",
+            "就労準備支援",
+            "総合労働相談コーナー"
+        ]
+    },
+
+    {
+        id: "mental",
+        name: "心の健康・ひきこもり",
+        keywords: [
+            "うつ", "不安", "眠れない",
+            "ひきこもり", "引きこもり",
+            "ストレス", "精神", "心の病",
+            "メンタル", "適応障害",
+            "気分が落ち", "つらい",
+            "死にたい", "消えたい"
+        ],
+        solutions: [
+            "保健所や精神保健福祉の相談窓口で悩みを相談する。",
+            "症状が続いて生活に影響している場合は、医療機関への相談を検討する。",
+            "ひきこもり支援や当事者会、家族会などを探す。"
+        ],
+        searches: [
+            "こころの健康 相談",
+            "精神保健福祉 相談",
+            "ひきこもり 支援"
+        ]
+    },
+
+    {
+        id: "relationship",
+        name: "人間関係・家庭問題",
+        keywords: [
+            "人間関係", "家族関係", "離婚",
+            "夫婦", "近所", "近隣",
+            "トラブル", "DV", "暴力",
+            "虐待", "モラハラ", "いじめ",
+            "家庭内", "親子関係"
+        ],
+        solutions: [
+            "自治体の生活相談や家庭相談窓口に相談する。",
+            "暴力や虐待がある場合は、安全を優先して専門の相談窓口に連絡する。",
+            "必要に応じて法律相談や専門家による支援を利用する。"
+        ],
+        searches: [
+            "市民相談 家庭相談",
+            "DV 相談窓口",
+            "虐待 相談窓口"
+        ]
+    },
+
+    {
+        id: "legal",
+        name: "法律・権利擁護",
+        keywords: [
+            "相続", "遺言", "成年後見",
+            "後見人", "法律", "契約",
+            "詐欺", "権利", "財産",
+            "消費者", "悪質商法",
+            "身元保証", "終活", "死後事務"
+        ],
+        solutions: [
+            "法テラスや自治体の法律相談を利用する。",
+            "判断能力や財産管理に関する問題は、成年後見制度の相談窓口に相談する。",
+            "契約や悪質商法のトラブルは、消費生活センターに相談する。"
+        ],
+        searches: [
+            "無料法律相談 法テラス",
+            "成年後見 相談",
+            "消費生活センター"
+        ]
+    },
+
+    {
+        id: "community",
+        name: "孤独・地域交流",
+        keywords: [
+            "孤独", "孤立", "寂しい",
+            "さみしい", "友達", "友人",
+            "居場所", "一人暮らし",
+            "ひとり暮らし", "独居",
+            "交流", "社会参加", "話し相手",
+            "頼れる人", "ボランティア"
+        ],
+        solutions: [
+            "社会福祉協議会などで地域の交流活動について相談する。",
+            "地域サロンや公民館の講座、趣味の集まりなどを探す。",
+            "無理のない範囲でボランティアや地域活動への参加を検討する。"
+        ],
+        searches: [
+            "社会福祉協議会 地域サロン",
+            "居場所 交流会",
+            "ボランティアセンター"
+        ]
+    },
+
+    {
+        id: "daily",
+        name: "日常生活・移動",
+        keywords: [
+            "買い物", "掃除", "家事",
+            "移動", "通院", "交通",
+            "ゴミ出し", "ごみ出し",
+            "食事", "配食", "見守り",
+            "運転免許", "外出", "片付け"
+        ],
+        solutions: [
+            "地域の生活支援サービスや住民活動を確認する。",
+            "配食サービス、移動支援、買い物支援などを探す。",
+            "福祉サービスが必要な場合は、自治体や社会福祉協議会に相談する。"
+        ],
+        searches: [
+            "生活支援サービス",
+            "買い物支援 移動支援",
+            "配食サービス 見守り"
+        ]
+    },
+
+    {
+        id: "health",
+        name: "身体の健康・医療",
+        keywords: [
+            "病気", "病院", "けが", "怪我",
+            "医療費", "体調", "健康",
+            "治療", "入院", "退院",
+            "持病", "薬", "痛み"
+        ],
+        solutions: [
+            "症状について医療機関やかかりつけ医に相談する。",
+            "医療費や退院後の生活については、医療ソーシャルワーカーに相談する。",
+            "自治体の健康相談や保健センターを利用する。"
+        ],
+        searches: [
+            "保健センター 健康相談",
+            "医療相談 医療ソーシャルワーカー",
+            "医療費 相談"
+        ]
+    },
+
+    {
+        id: "disaster",
+        name: "防災・災害",
+        keywords: [
+            "地震", "津波", "災害",
+            "避難", "台風", "洪水",
+            "防災", "備蓄", "被災",
+            "水害", "土砂崩れ"
+        ],
+        solutions: [
+            "自治体のハザードマップや避難場所を確認する。",
+            "避難に支援が必要な場合は、自治体の防災・福祉担当課に相談する。",
+            "被災後の生活再建については、自治体の被災者支援窓口に相談する。"
+        ],
+        searches: [
+            "ハザードマップ 避難所",
+            "避難行動要支援者",
+            "被災者生活再建支援"
+        ]
+    },
+
+    {
+        id: "digital",
+        name: "デジタル・行政手続き",
+        keywords: [
+            "スマホ", "スマートフォン",
+            "パソコン", "インターネット",
+            "マイナンバー", "行政手続き",
+            "オンライン", "申請方法",
+            "デジタル"
+        ],
+        solutions: [
+            "自治体の行政手続き相談窓口に問い合わせる。",
+            "スマートフォン教室やデジタル活用支援講座を探す。",
+            "オンライン手続きが難しい場合は、窓口での申請が可能か確認する。"
+        ],
+        searches: [
+            "スマホ教室",
+            "デジタル活用支援",
+            "行政手続き 相談"
+        ]
+    },
+
+    {
+        id: "general",
+        name: "総合生活相談",
+        keywords: [],
+        solutions: [
+            "困っていることを整理し、自治体の総合相談窓口に相談する。",
+            "社会福祉協議会などで利用できる地域資源について相談する。",
+            "複数の課題がある場合は、分野を横断した支援について相談する。"
+        ],
+        searches: [
+            "総合相談窓口",
+            "社会福祉協議会 生活相談",
+            "重層的支援体制整備事業 相談"
+        ]
+    }
+
+];
+
+// ==========================================
+// 2. 初期登録する地域資源
+// ==========================================
+
+const cityConsultUrl =
+    "https://www.city.numazu.shizuoka.jp/kurashi/anshin/soudan/sodan.htm";
+
+const livelihoodUrl =
+    "https://www.city.numazu.shizuoka.jp/kurashi/fukushi/seikatsu/seikatsukonkyu.htm";
+
+const hikikomoriUrl =
+    "https://www.city.numazu.shizuoka.jp/kurashi/fukushi/hikikomorishien/index.htm";
+
+const integratedUrl =
+    "https://city.numazu.shizuoka.jp/shisei/office/ichiran/shiminfuku/fukushikikaku/juso.htm";
+
+const initialResources = [
+
+    {
+        id: "numazu001",
+        city: "沼津市",
+        name: "沼津市自立相談支援センター",
+        address: "沼津市日の出町1-15 サンウェルぬまづ2階",
+        phone: "055-922-1620",
+        url: livelihoodUrl,
+        description: "生活費、家計、仕事、住まいなどの相談。",
+        categories: ["money", "housing", "work", "mental"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "numazu002",
+        city: "沼津市",
+        name: "基幹型地域包括支援センター",
+        address: "沼津市御幸町16-1 沼津市役所 長寿福祉課",
+        phone: "055-934-4865",
+        url: cityConsultUrl,
+        description: "高齢者の生活や介護に関する相談。",
+        categories: ["elderly", "daily"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "numazu003",
+        city: "沼津市",
+        name: "障がい者基幹相談支援センター",
+        address: "沼津市御幸町16-1 市役所別館",
+        phone: "055-934-4833",
+        url: hikikomoriUrl,
+        description: "障害のある方や家族の生活相談。",
+        categories: ["disability", "mental"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "numazu004",
+        city: "沼津市",
+        name: "こども家庭センター・家庭児童相談室",
+        address: "沼津市八幡町97",
+        phone: "055-951-1212",
+        url: hikikomoriUrl,
+        description: "子どもや家庭に関する相談。",
+        categories: ["child", "relationship"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "numazu005",
+        city: "沼津市",
+        name: "沼津市社会福祉課・生活相談",
+        address: "沼津市御幸町16-1",
+        phone: "055-934-4823",
+        url: cityConsultUrl,
+        description: "生活保護に関する相談。",
+        categories: ["money"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "numazu006",
+        city: "沼津市",
+        name: "沼津市女性相談窓口",
+        address: "沼津市御幸町16-1 沼津市役所 社会福祉課",
+        phone: "055-934-4825",
+        url: "https://city.numazu.shizuoka.jp/shisei/commit/danjyo/soudan/w_soudan.htm",
+        description: "DV、離婚、生活上の悩みなどの相談。",
+        categories: ["relationship", "money"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "numazu007",
+        city: "沼津市",
+        name: "沼津市社会福祉協議会・福祉生活相談",
+        address: "沼津市日の出町1-15 サンウェルぬまづ",
+        phone: "055-922-1350",
+        url: cityConsultUrl,
+        description: "家族、生計、就業など生活上の心配ごとの相談。",
+        categories: ["community", "daily", "general"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "numazu008",
+        city: "沼津市",
+        name: "沼津市福祉企画課",
+        address: "沼津市御幸町16-1",
+        phone: "055-934-4824",
+        url: integratedUrl,
+        description: "複数の福祉課題や相談先が分からない場合の相談。",
+        categories: ["general"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "numazu009",
+        city: "沼津市",
+        name: "沼津市市民相談センター",
+        address: "沼津市御幸町16-1",
+        phone: "055-934-4700",
+        url: cityConsultUrl,
+        description: "市政や一般的な生活上の相談。",
+        categories: ["general", "relationship", "digital"],
+        type: "official",
+        date: "2026-12-26"
+    },
+
+    {
+        id: "sample001",
+        city: "見本市",
+        name: "見本市くらしの相談センター",
+        address: "見本市サンプル町1丁目（架空）",
+        phone: "",
+        url: "",
+        description: "動作確認用の架空の相談窓口です。",
+        categories: ["general", "money", "work"],
+        type: "sample",
+        date: ""
+    }
+
+];
+
+// ==========================================
+// 3. 共通処理・保存処理
+// ==========================================
+
+const STORAGE_KEY = "communitySupportNavigator_v1";
+
+const $ = id => document.getElementById(id);
+
+function copyInitialResources() {
+    return JSON.parse(JSON.stringify(initialResources));
+}
+
+function loadResources() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved !== null) {
+            const parsed = JSON.parse(saved);
+
+            if (Array.isArray(parsed)) {
+                return parsed.filter(item =>
+                    item &&
+                    typeof item.id === "string" &&
+                    typeof item.city === "string" &&
+                    typeof item.name === "string" &&
+                    Array.isArray(item.categories)
+                );
+            }
+        }
+    } catch (error) {
+        console.warn("保存データを読み込めませんでした。");
+    }
+
+    return copyInitialResources();
+}
+
+let resources = loadResources();
+
+function saveResources() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(resources)
+        );
+        return true;
+    } catch (error) {
+        alert(
+            "ブラウザに保存できませんでした。" +
+            "現在のデータをCSVで出力してください。"
+        );
+        return false;
+    }
+}
+
+function createElement(tag, text, className) {
+    const element = document.createElement(tag);
+
+    if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+    }
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
+function normalize(text) {
+    return String(text || "")
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/\s/g, "");
+}
+
+function normalizeCity(text) {
+    return normalize(text)
+        .replace(
+            /^(北海道|東京都|大阪府|京都府|.{2,3}県)/,
+            ""
+        );
+}
+
+function safeUrl(value) {
+    try {
+        const url = new URL(value);
+
+        if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        ) {
+            return url.href;
+        }
+    } catch (error) {
+        return "";
+    }
+
+    return "";
+}
+
+function createLink(text, url, className) {
+    const link = createElement("a", text, className);
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.referrerPolicy = "no-referrer";
+    return link;
+}
+
+function createSearchLink(query) {
+    return createLink(
+        query + " を検索",
+        "https://www.google.com/search?q=" +
+            encodeURIComponent(query),
+        "search-link"
+    );
+}
+
+function categoryName(id) {
+    const rule = rules.find(item => item.id === id);
+    return rule ? rule.name : id;
+}
+
+function createId() {
+    if (
+        window.crypto &&
+        typeof window.crypto.randomUUID === "function"
+    ) {
+        return window.crypto.randomUUID();
+    }
+
+    return Date.now().toString(36) +
+        Math.random().toString(36).slice(2);
+}
+
+// ==========================================
+// 4. 画面切り替え
+// ==========================================
+
+function showPage(page) {
+    const consult = page === "consult";
+
+    $("consultPage").hidden = !consult;
+    $("adminPage").hidden = consult;
+
+    $("consultTab").className =
+        consult ? "active" : "secondary";
+
+    $("adminTab").className =
+        consult ? "secondary" : "active";
+
+    if (!consult) {
+        renderAdminList();
+    }
+}
+
+$("consultTab").addEventListener("click", () => {
+    showPage("consult");
+});
+
+$("adminTab").addEventListener("click", () => {
+    showPage("admin");
+});
+
+// ==========================================
+// 5. 架空の相談事例
+// ==========================================
+
+const examples = [
+
+    "母親が認知症になり、介護と仕事の両立が難しいです。",
+
+    "仕事を失って生活費が足りず、家賃も払えません。",
+
+    "一人暮らしで孤独を感じます。話し相手や居場所がほしいです。",
+
+    "子どもが不登校になり、どこに相談すればよいか分かりません。",
+
+    "障害があり、働きたいのですが仕事が見つかりません。",
+
+    "高齢になり、買い物や通院が難しくなりました。"
+
+];
+
+examples.forEach(example => {
+
+    const button = createElement(
+        "button",
+        example,
+        "example-button"
+    );
+
+    button.type = "button";
+
+    button.addEventListener("click", () => {
+
+        if (!$("city").value.trim()) {
+            $("city").value = "沼津市";
+        }
+
+        $("trouble").value = example;
+        $("results").hidden = true;
+        $("trouble").focus();
+
+    });
+
+    $("examples").appendChild(button);
+
+});
+
+// ==========================================
+// 6. キーワードによる判定
+// ==========================================
+
+function analyzeTrouble(text) {
+
+    const normalizedText = normalize(text);
+
+    const matched = rules
+        .filter(rule => rule.id !== "general")
+        .map(rule => {
+
+            const hits = rule.keywords.filter(keyword =>
+                normalizedText.includes(normalize(keyword))
+            );
+
+            return {
+                rule: rule,
+                score: hits.length
+            };
+
+        })
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(item => item.rule);
+
+    if (matched.length === 0) {
+        return [
+            rules.find(rule => rule.id === "general")
+        ];
+    }
+
+    return matched;
+
+}
+
+// ==========================================
+// 7. 緊急性のある相談への注意喚起
+// ==========================================
+
+function showEmergencyNotice(text) {
+
+    const area = $("emergencyArea");
+    area.replaceChildren();
+
+    const normalizedText = normalize(text);
+
+    const emergencyWords = [
+        "死にたい", "自殺", "消えたい",
+        "殺され", "殺したい", "殴られ",
+        "暴力", "虐待", "DV",
+        "息ができない", "意識がない",
+        "大量出血", "胸が痛い",
+        "火事", "今すぐ危険"
+    ];
+
+    const hasEmergency = emergencyWords.some(word =>
+        normalizedText.includes(normalize(word))
+    );
+
+    if (hasEmergency) {
+
+        const box = createElement(
+            "div",
+            null,
+            "emergency"
+        );
+
+        box.appendChild(
+            createElement("h3", "安全を優先してください")
+        );
+
+        box.appendChild(
+            createElement(
+                "p",
+                "今すぐ生命や身体に危険がある場合は、" +
+                "この検索結果を待たず、救急・消防119番、" +
+                "または警察110番に連絡してください。"
+            )
+        );
+
+        box.appendChild(
+            createElement(
+                "p",
+                "子どもの虐待に関する相談は189番、" +
+                "自分を傷つけたい気持ちがある場合は、" +
+                "身近な信頼できる人や医療・相談機関にも" +
+                "早めに連絡してください。"
+            )
+        );
+
+        area.appendChild(box);
+    }
+
+    const urgentWords = [
+        "食べ物がない",
+        "食べるものがない",
+        "家がない",
+        "住む場所がない",
+        "今夜泊まる場所がない"
+    ];
+
+    if (
+        urgentWords.some(word =>
+            normalizedText.includes(normalize(word))
+        )
+    ) {
+
+        area.appendChild(
+            createElement(
+                "div",
+                "今日の食事や寝泊まりする場所がない場合は、" +
+                "早めに自治体の福祉窓口へ連絡してください。" +
+                "閉庁時は自治体の代表電話などで対応を確認してください。",
+                "warning"
+            )
+        );
+
+    }
+
+}
+
+// ==========================================
+// 8. 地域資源カードの表示
+// ==========================================
+
+function appendField(parent, label, value) {
+
+    const p = createElement("p");
+    const strong = createElement("strong", label + "：");
+
+    p.appendChild(strong);
+
+    p.appendChild(
+        document.createTextNode(value || "未登録")
+    );
+
+    parent.appendChild(p);
+
+}
+
+function createResourceCard(resource, adminMode) {
+
+    const card = createElement("div", null, "resource");
+
+    card.appendChild(
+        createElement("h3", resource.name)
+    );
+
+    const tags = createElement("div", null, "tags");
+
+    const typeLabel =
+        resource.type === "official"
+            ? "自治体公式情報"
+            : resource.type === "sample"
+                ? "架空の見本"
+                : "利用者登録情報";
+
+    tags.appendChild(
+        createElement("span", typeLabel, "tag")
+    );
+
+    resource.categories.forEach(id => {
+
+        tags.appendChild(
+            createElement(
+                "span",
+                categoryName(id),
+                "tag"
+            )
+        );
+
+    });
+
+    card.appendChild(tags);
+
+    appendField(card, "地域", resource.city);
+    appendField(card, "住所", resource.address);
+
+    const phoneLine = createElement("p");
+
+    phoneLine.appendChild(
+        createElement("strong", "電話：")
+    );
+
+    const phone = String(resource.phone || "");
+
+    if (
+        resource.type !== "sample" &&
+        /^[0-9+\-()\s]+$/.test(phone) &&
+        /\d/.test(phone)
+    ) {
+
+        const phoneLink = createElement("a", phone);
+
+        phoneLink.href =
+            "tel:" + phone.replace(/[^0-9+]/g, "");
+
+        phoneLine.appendChild(phoneLink);
+
+    } else {
+
+        phoneLine.appendChild(
+            document.createTextNode(phone || "未登録")
+        );
+
+    }
+
+    card.appendChild(phoneLine);
+
+    const websiteLine = createElement("p");
+
+    websiteLine.appendChild(
+        createElement("strong", "ホームページ：")
+    );
+
+    const url = safeUrl(resource.url);
+
+    if (url && resource.type !== "sample") {
+
+        websiteLine.appendChild(
+            createLink("案内ページを開く", url)
+        );
+
+    } else {
+
+        websiteLine.appendChild(
+            document.createTextNode("未登録")
+        );
+
+    }
+
+    card.appendChild(websiteLine);
+
+    appendField(
+        card,
+        "支援内容",
+        resource.description
+    );
+
+    appendField(
+        card,
+        "情報確認日",
+        resource.date
+    );
+
+    if (resource.type === "sample") {
+
+        card.appendChild(
+            createElement(
+                "p",
+                "※実在する施設ではありません。",
+                "help"
+            )
+        );
+
+    }
+
+    if (adminMode) {
+
+        const actions = createElement(
+            "div",
+            null,
+            "actions"
+        );
+
+        const edit = createElement(
+            "button",
+            "編集",
+            "secondary"
+        );
+
+        edit.addEventListener("click", () => {
+            editResource(resource.id);
+        });
+
+        const remove = createElement(
+            "button",
+            "削除",
+            "danger"
+        );
+
+        remove.addEventListener("click", () => {
+            deleteResource(resource.id);
+        });
+
+        actions.append(edit, remove);
+        card.appendChild(actions);
+
+    }
+
+    return card;
+
+}
+
+// ==========================================
+// 9. 相談結果の表示
+// ==========================================
+
+$("consultForm").addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const city = $("city").value.trim();
+    const trouble = $("trouble").value.trim();
+
+    if (!city || !trouble) {
+        alert("地域と困りごとを入力してください。");
+        return;
+    }
+
+    const matched = analyzeTrouble(trouble);
+
+    const matchedIds = matched.map(rule => rule.id);
+
+    $("resultSummary").textContent =
+        city + "の相談先を探します。" +
+        matched.length + "件の関連分野が見つかりました。";
+
+    showEmergencyNotice(trouble);
+
+    // カテゴリー
+
+    $("categoryTags").replaceChildren();
+
+    matched.forEach(rule => {
+
+        $("categoryTags").appendChild(
+            createElement("span", rule.name, "tag")
+        );
+
+    });
+
+    // 解決案
+
+    $("solutions").replaceChildren();
+
+    matched.forEach(rule => {
+
+        const box = createElement(
+            "div",
+            null,
+            "solution"
+        );
+
+        box.appendChild(
+            createElement("h3", rule.name)
+        );
+
+        const list = createElement("ul");
+
+        rule.solutions.forEach(solution => {
+
+            list.appendChild(
+                createElement("li", solution)
+            );
+
+        });
+
+        box.appendChild(list);
+        $("solutions").appendChild(box);
+
+    });
+
+    // 地域資源の検索
+
+    $("resources").replaceChildren();
+
+    const localResources = resources.filter(resource =>
+
+        normalizeCity(resource.city) ===
+        normalizeCity(city)
+
+    );
+
+    const matchedResources = localResources.filter(
+        resource => resource.categories.some(
+            category => matchedIds.includes(category)
+        )
+    );
+
+    const generalResources = localResources.filter(
+        resource =>
+            resource.categories.includes("general") &&
+            !matchedResources.some(
+                item => item.id === resource.id
+            )
+    );
+
+    if (matchedResources.length === 0) {
+
+        $("resources").appendChild(
+            createElement(
+                "div",
+                "この地域の該当分野の相談先は、" +
+                "まだ登録されていません。" +
+                "下のWeb検索をご利用ください。",
+                "empty"
+            )
+        );
+
+    } else {
+
+        matchedResources.forEach(resource => {
+
+            $("resources").appendChild(
+                createResourceCard(resource, false)
+            );
+
+        });
+
+    }
+
+    if (generalResources.length > 0) {
+
+        $("resources").appendChild(
+            createElement(
+                "h3",
+                "相談先が分からない場合の総合窓口"
+            )
+        );
+
+        generalResources.forEach(resource => {
+
+            $("resources").appendChild(
+                createResourceCard(resource, false)
+            );
+
+        });
+
+    }
+
+    // Web検索リンク
+
+    $("searchLinks").replaceChildren();
+
+    const searchTerms = new Set();
+
+    matched.forEach(rule => {
+
+        rule.searches.forEach(term => {
+            searchTerms.add(term);
+        });
+
+    });
+
+    searchTerms.add("自治体 福祉 総合相談");
+    searchTerms.add("社会福祉協議会");
+
+    searchTerms.forEach(term => {
+
+        $("searchLinks").appendChild(
+            createSearchLink(city + " " + term)
+        );
+
+    });
+
+    $("results").hidden = false;
+
+    $("results").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+});
+
+$("clearButton").addEventListener("click", () => {
+
+    $("consultForm").reset();
+    $("results").hidden = true;
+
+});
+
+// ==========================================
+// 10. 管理画面のカテゴリー選択
+// ==========================================
+
+rules.forEach(rule => {
+
+    const label = createElement("label");
+
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.name = "resourceCategory";
+    checkbox.value = rule.id;
+
+    label.appendChild(checkbox);
+
+    label.appendChild(
+        document.createTextNode(rule.name)
+    );
+
+    $("categoryOptions").appendChild(label);
+
+});
+
+function getSelectedCategories() {
+
+    return Array.from(
+        document.querySelectorAll(
+            'input[name="resourceCategory"]:checked'
+        )
+    ).map(input => input.value);
+
+}
+
+function clearResourceForm() {
+
+    $("resourceForm").reset();
+    $("editId").value = "";
+    $("saveButton").textContent = "地域資源を登録";
+    $("adminMessage").textContent = "";
+
+}
+
+$("cancelEdit").addEventListener(
+    "click",
+    clearResourceForm
+);
+
+// ==========================================
+// 11. 地域資源の登録・更新
+// ==========================================
+
+$("resourceForm").addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const city = $("resourceCity").value.trim();
+    const name = $("resourceName").value.trim();
+    const url = $("resourceUrl").value.trim();
+    const categories = getSelectedCategories();
+
+    if (!city || !name) {
+        alert("地域と施設名を入力してください。");
+        return;
+    }
+
+    if (categories.length === 0) {
+        alert("カテゴリーを1つ以上選択してください。");
+        return;
+    }
+
+    if (url && !safeUrl(url)) {
+        alert("httpまたはhttpsのURLを入力してください。");
+        return;
+    }
+
+    const id = $("editId").value || createId();
+
+    const duplicate = resources.some(resource =>
+        resource.id !== id &&
+        normalizeCity(resource.city) ===
+            normalizeCity(city) &&
+        normalize(resource.name) === normalize(name)
+    );
+
+    if (duplicate) {
+        alert("同じ地域・施設名が登録されています。");
+        return;
+    }
+
+    const resource = {
+
+        id: id,
+        city: city,
+        name: name,
+        address: $("resourceAddress").value.trim(),
+        phone: $("resourcePhone").value.trim(),
+        url: url,
+        description: $("resourceDescription").value.trim(),
+        categories: categories,
+        type: $("resourceType").value,
+        date: $("resourceDate").value
+
+    };
+
+    const index = resources.findIndex(
+        item => item.id === id
+    );
+
+    const updating = index >= 0;
+
+    if (updating) {
+        resources[index] = resource;
+    } else {
+        resources.push(resource);
+    }
+
+    const saved = saveResources();
+
+    clearResourceForm();
+
+    $("adminMessage").textContent = saved
+        ? updating
+            ? "地域資源を更新しました。"
+            : "地域資源を登録しました。"
+        : "画面上に反映しましたが、永続保存できていません。";
+
+    renderAdminList();
+    $("results").hidden = true;
+
+});
+
+// ==========================================
+// 12. 地域資源の一覧・編集・削除
+// ==========================================
+
+function renderAdminList() {
+
+    const keyword = normalize(
+        $("filterResources").value
+    );
+
+    const filtered = resources.filter(resource => {
+
+        return normalize(
+            resource.city + resource.name
+        ).includes(keyword);
+
+    });
+
+    $("adminList").replaceChildren();
+
+    $("resourceCount").textContent =
+        "表示：" + filtered.length +
+        "件 ／ 全登録数：" + resources.length + "件";
+
+    if (filtered.length === 0) {
+
+        $("adminList").appendChild(
+            createElement(
+                "div",
+                "該当する地域資源がありません。",
+                "empty"
+            )
+        );
+
+        return;
+    }
+
+    filtered.forEach(resource => {
+
+        $("adminList").appendChild(
+            createResourceCard(resource, true)
+        );
+
+    });
+
+}
+
+$("filterResources").addEventListener(
+    "input",
+    renderAdminList
+);
+
+function editResource(id) {
+
+    const resource = resources.find(
+        item => item.id === id
+    );
+
+    if (!resource) return;
+
+    $("editId").value = resource.id;
+    $("resourceCity").value = resource.city;
+    $("resourceName").value = resource.name;
+    $("resourceAddress").value = resource.address || "";
+    $("resourcePhone").value = resource.phone || "";
+    $("resourceUrl").value = resource.url || "";
+
+    $("resourceDescription").value =
+        resource.description || "";
+
+    $("resourceType").value =
+        resource.type === "sample"
+            ? "sample"
+            : "registered";
+
+    $("resourceDate").value = resource.date || "";
+
+    document.querySelectorAll(
+        'input[name="resourceCategory"]'
+    ).forEach(checkbox => {
+
+        checkbox.checked =
+            resource.categories.includes(checkbox.value);
+
+    });
+
+    $("saveButton").textContent = "変更内容を保存";
+
+    $("adminMessage").textContent =
+        "編集中：" + resource.name +
+        "（編集後は利用者登録情報として扱います）";
+
+    $("resourceForm").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+function deleteResource(id) {
+
+    const resource = resources.find(
+        item => item.id === id
+    );
+
+    if (!resource) return;
+
+    if (!confirm(resource.name + " を削除しますか？")) {
+        return;
+    }
+
+    resources = resources.filter(
+        item => item.id !== id
+    );
+
+    saveResources();
+
+    if ($("editId").value === id) {
+        clearResourceForm();
+    }
+
+    renderAdminList();
+    $("results").hidden = true;
+
+}
+
+// ==========================================
+// 13. CSV出力
+// ==========================================
+
+const csvHeaders = [
+    "地域",
+    "施設名",
+    "住所",
+    "電話",
+    "ホームページ",
+    "支援内容",
+    "カテゴリー",
+    "データ種類",
+    "確認日"
+];
+
+function escapeCsv(value) {
+
+    let text = String(value ?? "");
+
+    // 表計算ソフトで数式として実行されることを防ぐ
+    if (/^[\s\uFEFF]*[=+\-@]/.test(text)) {
+        text = "'" + text;
+    }
+
+    return '"' + text.replace(/"/g, '""') + '"';
+
+}
+
+$("exportButton").addEventListener("click", () => {
+
+    const rows = [csvHeaders];
+
+    resources.forEach(resource => {
+
+        rows.push([
+
+            resource.city,
+            resource.name,
+            resource.address,
+            resource.phone,
+            resource.url,
+            resource.description,
+
+            resource.categories
+                .map(categoryName)
+                .join("|"),
+
+            resource.type === "sample"
+                ? "架空"
+                : resource.type === "official"
+                    ? "公式"
+                    : "利用者登録",
+
+            resource.date
+
+        ]);
+
+    });
+
+    const csv = "\uFEFF" + rows
+        .map(row => row.map(escapeCsv).join(","))
+        .join("\r\n");
+
+    const blob = new Blob(
+        [csv],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "地域資源一覧.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+});
+
+// ==========================================
+// 14. CSV読み込み
+// ==========================================
+
+function parseCsv(text) {
+
+    text = text.replace(/^\uFEFF/, "");
+
+    const rows = [];
+
+    let row = [];
+    let cell = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+
+        const char = text[i];
+
+        if (quoted) {
+
+            if (char === '"') {
+
+                if (text[i + 1] === '"') {
+                    cell += '"';
+                    i++;
+                } else {
+                    quoted = false;
+                }
+
+            } else {
+                cell += char;
+            }
+
+        } else {
+
+            if (char === '"' && cell === "") {
+
+                quoted = true;
+
+            } else if (char === ",") {
+
+                row.push(cell);
+                cell = "";
+
+            } else if (char === "\n" || char === "\r") {
+
+                if (
+                    char === "\r" &&
+                    text[i + 1] === "\n"
+                ) {
+                    i++;
+                }
+
+                row.push(cell);
+                rows.push(row);
+
+                row = [];
+                cell = "";
+
+            } else {
+
+                cell += char;
+
+            }
+
+        }
+
+    }
+
+    if (quoted) {
+        throw new Error("CSVの引用符が閉じていません。");
+    }
+
+    if (cell !== "" || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+    }
+
+    return rows.filter(
+        item => item.some(value => value.trim() !== "")
+    );
+
+}
+
+$("importButton").addEventListener("click", () => {
+    $("csvFile").click();
+});
+
+$("csvFile").addEventListener("change", async event => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+
+        if (file.size > 5 * 1024 * 1024) {
+            throw new Error("5MB以下のCSVを使用してください。");
+        }
+
+        const text = await file.text();
+        const rows = parseCsv(text);
+
+        if (rows.length < 2) {
+            throw new Error("登録するデータがありません。");
+        }
+
+        const header = rows[0].map(
+            value => value.trim()
+        );
+
+        const validHeader = csvHeaders.every(
+            (value, index) => header[index] === value
+        );
+
+        if (!validHeader) {
+
+            throw new Error(
+                "CSVの列名が異なります。" +
+                "このアプリから出力したCSVを使用してください。"
+            );
+
+        }
+
+        let added = 0;
+        let skipped = 0;
+
+        const newResources = [];
+
+        rows.slice(1).forEach(row => {
+
+            const [
+                city = "",
+                name = "",
+                address = "",
+                phone = "",
+                url = "",
+                description = "",
+                categoryText = "",
+                type = "",
+                date = ""
+            ] = row;
+
+            if (!city.trim() || !name.trim()) {
+                skipped++;
+                return;
+            }
+
+            if (url.trim() && !safeUrl(url.trim())) {
+                skipped++;
+                return;
+            }
+
+            const duplicate = [
+                ...resources,
+                ...newResources
+            ].some(resource =>
+
+                normalizeCity(resource.city) ===
+                    normalizeCity(city) &&
+
+                normalize(resource.name) ===
+                    normalize(name)
+
+            );
+
+            if (duplicate) {
+                skipped++;
+                return;
+            }
+
+            const categories = [
+                ...new Set(
+
+                    categoryText
+                        .split("|")
+                        .map(value => {
+
+                            const rule = rules.find(
+                                item =>
+                                    item.name === value.trim() ||
+                                    item.id === value.trim()
+                            );
+
+                            return rule ? rule.id : null;
+
+                        })
+                        .filter(Boolean)
+
+                )
+            ];
+
+            if (categories.length === 0) {
+                skipped++;
+                return;
+            }
+
+            newResources.push({
+
+                id: createId(),
+                city: city.trim(),
+                name: name.trim(),
+                address: address.trim(),
+                phone: phone.trim(),
+                url: url.trim(),
+                description: description.trim(),
+                categories: categories,
+
+                type: type === "架空"
+                    ? "sample"
+                    : "registered",
+
+                date: /^\d{4}-\d{2}-\d{2}$/.test(date)
+                    ? date
+                    : ""
+
+            });
+
+            added++;
+
+        });
+
+        if (added === 0) {
+
+            alert(
+                "追加できるデータがありません。" +
+                "\nスキップ：" + skipped + "件"
+            );
+
+            return;
+        }
+
+        if (
+            !confirm(
+                added + "件を追加しますか？" +
+                "\nスキップ：" + skipped + "件"
+            )
+        ) {
+            return;
+        }
+
+        resources.push(...newResources);
+
+        const saved = saveResources();
+
+        renderAdminList();
+        $("results").hidden = true;
+
+        alert(
+            added + "件を追加しました。" +
+            "\nスキップ：" + skipped + "件" +
+            (saved ? "" : "\n永続保存できていません。")
+        );
+
+    } catch (error) {
+
+        alert(
+            "CSVを読み込めませんでした。\n" +
+            error.message
+        );
+
+    } finally {
+
+        $("csvFile").value = "";
+
+    }
+
+});
+
+// ==========================================
+// 15. 初期データへの復元
+// ==========================================
+
+$("resetButton").addEventListener("click", () => {
+
+    const confirmed = confirm(
+
+        "追加・編集・削除した地域資源がすべて失われます。" +
+        "\n必要な場合は先にCSVを出力してください。" +
+        "\n初期データに戻しますか？"
+
+    );
+
+    if (!confirmed) return;
+
+    resources = copyInitialResources();
+
+    saveResources();
+    clearResourceForm();
+    renderAdminList();
+
+    $("results").hidden = true;
+
+});
+
+// 初期表示
+
+renderAdminList();
+
+</script>
+
+</body>
+</html>

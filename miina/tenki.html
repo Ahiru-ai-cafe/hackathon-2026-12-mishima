@@ -1,0 +1,1161 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>沼津市 洗濯物外干し判定</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    font-family: sans-serif;
+    background: #eef5fa;
+    color: #334155;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 20px 0;
+}
+
+h1 {
+    font-size: 26px;
+    margin: 0;
+    color: #245b80;
+}
+
+h2 {
+    font-size: 20px;
+    margin-top: 0;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: #64748b;
+}
+
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+input, select, button {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+input, select {
+    border: 1px solid #cbd5e1;
+    background: white;
+    margin-bottom: 18px;
+    color: #334155;
+}
+
+button {
+    border: none;
+    background: #287bb5;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+button:hover {
+    background: #216593;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.result {
+    text-align: center;
+    border-radius: 12px;
+    padding: 24px 12px;
+    margin-bottom: 20px;
+}
+
+.excellent {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.good {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.caution {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.bad {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.symbol {
+    font-size: 68px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.result-title {
+    font-size: 23px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.reason {
+    font-size: 15px;
+    text-align: left;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.summary-item {
+    background: #f1f5f9;
+    border-radius: 10px;
+    text-align: center;
+    padding: 12px 6px;
+    font-size: 14px;
+}
+
+.summary-value {
+    display: block;
+    font-size: 23px;
+    font-weight: bold;
+    color: #245b80;
+}
+
+.graph {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 230px;
+    padding-top: 10px;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.graph-column {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.bar {
+    width: 78%;
+    border-radius: 5px 5px 0 0;
+    min-height: 3px;
+}
+
+.bar-value {
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.bar-time {
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.graph-note {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 12px;
+}
+
+.weather-list {
+    display: grid;
+    gap: 10px;
+}
+
+.weather-row {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    font-size: 13px;
+}
+
+.weather-time {
+    grid-column: 1 / -1;
+    font-size: 17px;
+    font-weight: bold;
+    color: #245b80;
+}
+
+.weather-value {
+    font-weight: bold;
+    font-size: 15px;
+    display: block;
+}
+
+.message {
+    padding: 12px;
+    background: #fef3c7;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+.note {
+    font-size: 12px;
+    color: #64748b;
+}
+
+footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    padding: 15px;
+}
+
+a {
+    color: #287bb5;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .result-title {
+        font-size: 20px;
+    }
+
+    .summary-value {
+        font-size: 20px;
+    }
+
+    .graph {
+        gap: 2px;
+    }
+
+    .bar-time, .bar-value {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>洗濯日和チェック</h1>
+    <p class="subtitle">
+        静岡県沼津市<br>
+        外干し時間 8:00〜16:00
+    </p>
+</header>
+
+<section class="card">
+
+    <label for="date">洗濯物を干す日</label>
+    <input type="date" id="date">
+
+    <label for="laundry">洗濯物の種類</label>
+
+    <select id="laundry">
+        <option value="light">薄手の衣類</option>
+        <option value="towel" selected>バスタオル</option>
+        <option value="jeans">ジーンズ</option>
+        <option value="trainer">トレーナー</option>
+        <option value="hoodie">パーカー</option>
+        <option value="sheet">シーツ</option>
+        <option value="blanket">毛布</option>
+    </select>
+
+    <button id="checkButton">
+        洗濯日和をチェック
+    </button>
+
+    <div id="message"
+         class="message"
+         role="status"
+         hidden>
+    </div>
+
+</section>
+
+<div id="output" hidden>
+
+    <section class="card">
+
+        <h2 id="resultDate"></h2>
+
+        <div id="resultBox" class="result">
+
+            <div id="symbol" class="symbol"></div>
+
+            <div id="resultTitle"
+                 class="result-title">
+            </div>
+
+            <div id="resultScore"></div>
+
+        </div>
+
+        <h2>判定理由</h2>
+
+        <ul id="reasons" class="reason"></ul>
+
+        <div class="summary">
+
+            <div class="summary-item">
+                平均気温
+                <span id="avgTemp"
+                      class="summary-value"></span>
+            </div>
+
+            <div class="summary-item">
+                平均湿度
+                <span id="avgHumidity"
+                      class="summary-value"></span>
+            </div>
+
+            <div class="summary-item">
+                最大降水確率
+                <span id="maxRain"
+                      class="summary-value"></span>
+            </div>
+
+            <div class="summary-item">
+                平均風速
+                <span id="avgWind"
+                      class="summary-value"></span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>時間帯別の乾きやすさ</h2>
+
+        <div id="graph" class="graph"></div>
+
+        <p class="graph-note">
+            80〜100：非常に乾きやすい<br>
+            60〜79：乾きやすい<br>
+            40〜59：やや乾きにくい<br>
+            0〜39：乾きにくい
+        </p>
+
+        <p id="bestTime"></p>
+
+    </section>
+
+    <section class="card">
+
+        <h2>1時間ごとの天気予報</h2>
+
+        <div id="weatherList"
+             class="weather-list">
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>洗濯物を干す際の注意</h2>
+
+        <ul id="advice"></ul>
+
+        <p class="note">
+            この判定は気象予報を利用した独自の目安です。
+            衣類の素材、脱水状態、日当たり、
+            風通しなどによって乾燥時間は異なります。
+        </p>
+
+    </section>
+
+</div>
+
+<footer>
+    天気データ提供：
+    <a href="https://open-meteo.com/"
+       target="_blank"
+       rel="noopener noreferrer">
+        Open-Meteo
+    </a>
+    <br>
+    <span id="updated"></span>
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+// 沼津市街地付近の緯度・経度
+const LATITUDE = 35.0956;
+const LONGITUDE = 138.8635;
+
+// 洗濯物ごとの乾きにくさとアドバイス
+const laundryTypes = {
+    light: {
+        name: "薄手の衣類",
+        difficulty: 0,
+        advice: "衣類同士の間隔を空けて干しましょう。"
+    },
+    towel: {
+        name: "バスタオル",
+        difficulty: 10,
+        advice: "タオルの両端の長さをずらして干すと、風が通りやすくなります。"
+    },
+    jeans: {
+        name: "ジーンズ",
+        difficulty: 15,
+        advice: "裏返して、ウエスト部分を広げて干しましょう。"
+    },
+    trainer: {
+        name: "トレーナー",
+        difficulty: 12,
+        advice: "脇や袖に風が通るように干しましょう。"
+    },
+    hoodie: {
+        name: "パーカー",
+        difficulty: 18,
+        advice: "フードと背中が重ならないように干しましょう。"
+    },
+    sheet: {
+        name: "シーツ",
+        difficulty: 5,
+        advice: "布が重ならないように広げて干しましょう。"
+    },
+    blanket: {
+        name: "毛布",
+        difficulty: 25,
+        advice: "洗濯表示を確認し、物干し竿を2本使うなどして風通しを確保しましょう。"
+    }
+};
+
+const $ = id => document.getElementById(id);
+
+// 日本時間の日付を取得
+function japanDate(offset = 0) {
+    const date = new Date(
+        Date.now() + offset * 86400000
+    );
+
+    const parts = new Intl.DateTimeFormat("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(date);
+
+    const get = type =>
+        parts.find(p => p.type === type).value;
+
+    return get("year") + "-" +
+           get("month") + "-" +
+           get("day");
+}
+
+$("date").min = japanDate();
+$("date").max = japanDate(15);
+$("date").value = japanDate();
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+
+function average(values) {
+    return values.reduce((a, b) => a + b, 0)
+           / values.length;
+}
+
+function formatDate(date) {
+    const d = new Date(date + "T12:00:00+09:00");
+
+    return new Intl.DateTimeFormat("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "short"
+    }).format(d);
+}
+
+// 1時間ごとの乾きやすさを計算
+function dryingScore(weather) {
+
+    // 気温：最大30点
+    const tempScore = clamp(
+        (weather.temp - 5) / 25 * 30,
+        0, 30
+    );
+
+    // 湿度：最大35点
+    const humidityScore = clamp(
+        (90 - weather.humidity) / 55 * 35,
+        0, 35
+    );
+
+    // 風速：最大15点
+    const windScore = clamp(
+        weather.wind / 4 * 15,
+        0, 15
+    );
+
+    // 日射量：最大20点
+    const sunlightScore = clamp(
+        weather.sunlight / 500 * 20,
+        0, 20
+    );
+
+    let score =
+        tempScore +
+        humidityScore +
+        windScore +
+        sunlightScore;
+
+    // 降水確率による減点
+    score -= weather.rainProbability * 0.35;
+
+    // 降水が予想される場合
+    if (weather.rain > 0) {
+        score = 0;
+    }
+
+    // 強風による減点
+    if (weather.wind >= 8 ||
+        weather.gust >= 12) {
+        score -= 25;
+    }
+
+    return Math.round(clamp(score, 0, 100));
+}
+
+// Open-Meteoから気象データを取得
+async function fetchWeather(date) {
+
+    const params = new URLSearchParams({
+        latitude: LATITUDE,
+        longitude: LONGITUDE,
+        hourly: [
+            "temperature_2m",
+            "relative_humidity_2m",
+            "precipitation_probability",
+            "precipitation",
+            "wind_speed_10m",
+            "wind_gusts_10m",
+            "shortwave_radiation"
+        ].join(","),
+        wind_speed_unit: "ms",
+        timezone: "Asia/Tokyo",
+        start_date: date,
+        end_date: date
+    });
+
+    const url =
+        "https://api.open-meteo.com/v1/forecast?"
+        + params.toString();
+
+    const response = await fetch(url, {
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error("天気データを取得できませんでした。");
+    }
+
+    const data = await response.json();
+
+    if (!data.hourly) {
+        throw new Error("予報データがありません。");
+    }
+
+    const h = data.hourly;
+    const weather = [];
+
+    h.time.forEach((time, i) => {
+
+        const hour = Number(time.slice(11, 13));
+
+        // 8時から16時までの予報を抽出
+        if (time.slice(0, 10) === date &&
+            hour >= 8 && hour <= 16) {
+
+            const row = {
+                hour: hour,
+                temp: h.temperature_2m[i],
+                humidity: h.relative_humidity_2m[i],
+                rainProbability:
+                    h.precipitation_probability[i],
+                rain: h.precipitation[i],
+                wind: h.wind_speed_10m[i],
+                gust: h.wind_gusts_10m[i],
+                sunlight: h.shortwave_radiation[i]
+            };
+
+            const values = Object.values(row);
+
+            if (!values.every(Number.isFinite)) {
+                throw new Error(
+                    "一部の予報データが不足しています。"
+                );
+            }
+
+            row.score = dryingScore(row);
+
+            weather.push(row);
+        }
+    });
+
+    if (weather.length !== 9) {
+        throw new Error(
+            "8時から16時までの予報を取得できませんでした。"
+        );
+    }
+
+    return weather;
+}
+
+// 1日の総合判定
+function judge(weather, laundry) {
+
+    const avgTemp = average(
+        weather.map(w => w.temp)
+    );
+
+    const avgHumidity = average(
+        weather.map(w => w.humidity)
+    );
+
+    const avgWind = average(
+        weather.map(w => w.wind)
+    );
+
+    const maxRain = Math.max(
+        ...weather.map(w => w.rainProbability)
+    );
+
+    const maxWind = Math.max(
+        ...weather.map(w => w.wind)
+    );
+
+    const maxGust = Math.max(
+        ...weather.map(w => w.gust)
+    );
+
+    const avgSunlight = average(
+        weather.map(w => w.sunlight)
+    );
+
+    const totalRain = weather
+        .map(w => w.rain)
+        .reduce((a, b) => a + b, 0);
+
+    let score = Math.round(
+        average(weather.map(w => w.score))
+        - laundry.difficulty
+    );
+
+    score = clamp(score, 0, 100);
+
+    const reasons = [];
+
+    // 気温
+    if (avgTemp >= 25) {
+        reasons.push("気温が高く、水分が蒸発しやすいです。");
+    } else if (avgTemp >= 15) {
+        reasons.push("比較的乾きやすい気温です。");
+    } else {
+        reasons.push("気温が低く、乾燥に時間がかかりそうです。");
+    }
+
+    // 湿度
+    if (avgHumidity <= 50) {
+        reasons.push("湿度が低く、洗濯物が乾きやすいです。");
+    } else if (avgHumidity <= 70) {
+        reasons.push("湿度は中程度です。");
+    } else {
+        reasons.push("湿度が高く、水分が蒸発しにくいです。");
+    }
+
+    // 風
+    if (avgWind >= 1.5 && avgWind < 8) {
+        reasons.push("適度な風があり、乾燥が促進されそうです。");
+    } else if (avgWind < 1.5) {
+        reasons.push("風が弱く、乾燥に時間がかかりそうです。");
+    }
+
+    // 日射量
+    if (avgSunlight >= 250) {
+        reasons.push("日射量が比較的多く、乾燥が期待できます。");
+    } else {
+        reasons.push("日射量が少なめです。");
+    }
+
+    // 雨
+    if (totalRain > 0) {
+        reasons.push("干している時間帯に降水が予想されています。");
+    } else if (maxRain >= 50) {
+        reasons.push("雨が降る可能性が高い時間帯があります。");
+    } else if (maxRain >= 30) {
+        reasons.push("急な雨に注意が必要です。");
+    } else {
+        reasons.push("降水のリスクは比較的低いです。");
+    }
+
+    // 強風
+    if (maxWind >= 8 || maxGust >= 12) {
+        reasons.push("強風で洗濯物が飛ばされるおそれがあります。");
+    }
+
+    if (laundry.difficulty >= 15) {
+        reasons.push(
+            laundry.name +
+            "は厚みがあるため、乾燥しにくさを考慮しています。"
+        );
+    }
+
+    // 雨や強風の場合は外干し判定を制限
+    if (totalRain > 0 ||
+        maxRain >= 60 ||
+        maxWind >= 10 ||
+        maxGust >= 15) {
+
+        score = Math.min(score, 39);
+
+    } else if (
+        maxRain >= 30 ||
+        maxWind >= 8 ||
+        maxGust >= 12
+    ) {
+
+        score = Math.min(score, 54);
+    }
+
+    let symbol;
+    let title;
+    let cssClass;
+
+    if (score >= 70) {
+
+        symbol = "◎";
+        title = "よく乾きそうです";
+        cssClass = "excellent";
+
+    } else if (score >= 55) {
+
+        symbol = "○";
+        title = "外干しできそうです";
+        cssClass = "good";
+
+    } else if (score >= 40) {
+
+        symbol = "△";
+        title = "乾き残りに注意";
+        cssClass = "caution";
+
+    } else {
+
+        symbol = "×";
+        title = "外干しはおすすめしません";
+        cssClass = "bad";
+    }
+
+    return {
+        score,
+        symbol,
+        title,
+        cssClass,
+        reasons,
+        avgTemp,
+        avgHumidity,
+        avgWind,
+        maxRain,
+        maxWind,
+        maxGust,
+        totalRain
+    };
+}
+
+// 乾きやすさに応じたグラフの色
+function barColor(score) {
+
+    if (score >= 80) return "#22c55e";
+    if (score >= 60) return "#38bdf8";
+    if (score >= 40) return "#eab308";
+
+    return "#ef4444";
+}
+
+// リストを安全に表示
+function renderList(id, items) {
+
+    const list = $(id);
+    list.replaceChildren();
+
+    items.forEach(item => {
+
+        const li = document.createElement("li");
+
+        li.textContent = item;
+
+        list.appendChild(li);
+    });
+}
+
+// 時間帯別グラフ
+function renderGraph(weather) {
+
+    const graph = $("graph");
+
+    graph.replaceChildren();
+
+    weather.forEach(w => {
+
+        const column =
+            document.createElement("div");
+
+        column.className = "graph-column";
+
+        const value =
+            document.createElement("div");
+
+        value.className = "bar-value";
+        value.textContent = w.score;
+
+        const bar =
+            document.createElement("div");
+
+        bar.className = "bar";
+        bar.style.height =
+            (w.score * 1.65) + "px";
+
+        bar.style.backgroundColor =
+            barColor(w.score);
+
+        bar.setAttribute(
+            "aria-label",
+            w.hour + "時：" + w.score + "点"
+        );
+
+        const time =
+            document.createElement("div");
+
+        time.className = "bar-time";
+        time.textContent = w.hour + "時";
+
+        column.append(value, bar, time);
+
+        graph.appendChild(column);
+    });
+
+    const best = weather.reduce(
+        (a, b) => a.score >= b.score ? a : b
+    );
+
+    if (best.score < 40) {
+
+        $("bestTime").textContent =
+            "乾きやすい時間帯は期待できません。";
+
+    } else {
+
+        $("bestTime").textContent =
+            "最も乾きやすい時間帯：" +
+            best.hour + "時ごろ（" +
+            best.score + "点）";
+    }
+}
+
+// 1時間ごとの天気データ
+function renderWeather(weather) {
+
+    const list = $("weatherList");
+
+    list.replaceChildren();
+
+    weather.forEach(w => {
+
+        const row =
+            document.createElement("div");
+
+        row.className = "weather-row";
+
+        const time =
+            document.createElement("div");
+
+        time.className = "weather-time";
+
+        time.textContent =
+            w.hour + ":00";
+
+        row.appendChild(time);
+
+        const items = [
+            ["気温", w.temp.toFixed(1) + "℃"],
+            ["湿度", w.humidity + "%"],
+            ["降水確率", w.rainProbability + "%"],
+            ["降水量", w.rain.toFixed(1) + "mm"],
+            ["風速", w.wind.toFixed(1) + "m/s"],
+            ["日射量", Math.round(w.sunlight) + "W/m²"],
+            ["最大瞬間風速", w.gust.toFixed(1) + "m/s"],
+            ["乾きやすさ", w.score + "点"]
+        ];
+
+        items.forEach(item => {
+
+            const box =
+                document.createElement("div");
+
+            const label =
+                document.createElement("span");
+
+            label.textContent = item[0];
+
+            const value =
+                document.createElement("span");
+
+            value.className = "weather-value";
+            value.textContent = item[1];
+
+            box.append(label, value);
+
+            row.appendChild(box);
+        });
+
+        list.appendChild(row);
+    });
+}
+
+// 洗濯物の種類と天気に応じたアドバイス
+function renderAdvice(result, laundry) {
+
+    const advice = [laundry.advice];
+
+    if (result.avgTemp < 15) {
+
+        advice.push(
+            "夕方になると気温が下がるため、早めに取り込みましょう。"
+        );
+    }
+
+    if (result.avgHumidity > 70) {
+
+        advice.push(
+            "取り込んだ後、除湿機やサーキュレーターで仕上げ乾燥するとよいでしょう。"
+        );
+    }
+
+    if (result.maxRain >= 30 ||
+        result.totalRain > 0) {
+
+        advice.push(
+            "雨に備え、室内干しや屋根のある場所を検討しましょう。"
+        );
+    }
+
+    if (result.maxWind >= 8 ||
+        result.maxGust >= 12) {
+
+        advice.push(
+            "強風時は外干しを控えましょう。"
+        );
+    }
+
+    if (result.score < 55) {
+
+        advice.push(
+            "16時までに完全に乾かない可能性があります。"
+        );
+    }
+
+    advice.push(
+        "取り込む際は、縫い目やポケットなど厚い部分が乾いているか確認しましょう。"
+    );
+
+    renderList("advice", advice);
+}
+
+// 判定結果を画面に表示
+function renderResult(date, laundry, weather) {
+
+    const result = judge(weather, laundry);
+
+    $("resultDate").textContent =
+        formatDate(date) + " ／ " + laundry.name;
+
+    $("resultBox").className =
+        "result " + result.cssClass;
+
+    $("symbol").textContent = result.symbol;
+
+    $("resultTitle").textContent = result.title;
+
+    $("resultScore").textContent =
+        "総合乾燥スコア：" +
+        result.score + " / 100点";
+
+    $("avgTemp").textContent =
+        result.avgTemp.toFixed(1) + "℃";
+
+    $("avgHumidity").textContent =
+        Math.round(result.avgHumidity) + "%";
+
+    $("maxRain").textContent =
+        result.maxRain + "%";
+
+    $("avgWind").textContent =
+        result.avgWind.toFixed(1) + "m/s";
+
+    renderList("reasons", result.reasons);
+
+    renderGraph(weather);
+
+    renderWeather(weather);
+
+    renderAdvice(result, laundry);
+
+    $("updated").textContent =
+        "データ取得日時：" +
+        new Date().toLocaleString("ja-JP", {
+            timeZone: "Asia/Tokyo"
+        });
+
+    $("output").hidden = false;
+}
+
+// チェックボタンの処理
+async function checkLaundry() {
+
+    const date = $("date").value;
+
+    const laundry =
+        laundryTypes[$("laundry").value];
+
+    $("output").hidden = true;
+
+    $("message").hidden = true;
+
+    if (!date ||
+        date < japanDate() ||
+        date > japanDate(15)) {
+
+        $("message").textContent =
+            "今日から15日後までの日付を選んでください。";
+
+        $("message").hidden = false;
+
+        return;
+    }
+
+    $("checkButton").disabled = true;
+    $("date").disabled = true;
+    $("laundry").disabled = true;
+
+    $("checkButton").textContent =
+        "天気データを取得中...";
+
+    try {
+
+        const weather =
+            await fetchWeather(date);
+
+        renderResult(date, laundry, weather);
+
+    } catch (error) {
+
+        $("message").textContent =
+            "天気データを取得できませんでした。" +
+            "インターネット接続を確認するか、" +
+            "別の日付を選んで再度お試しください。" +
+            "（" + error.message + "）";
+
+        $("message").hidden = false;
+
+    } finally {
+
+        $("checkButton").disabled = false;
+        $("date").disabled = false;
+        $("laundry").disabled = false;
+
+        $("checkButton").textContent =
+            "洗濯日和をチェック";
+    }
+}
+
+// 条件変更時は古い判定を非表示
+function clearResult() {
+
+    $("output").hidden = true;
+    $("message").hidden = true;
+    $("updated").textContent = "";
+}
+
+$("date").addEventListener(
+    "change", clearResult
+);
+
+$("laundry").addEventListener(
+    "change", clearResult
+);
+
+$("checkButton").addEventListener(
+    "click", checkLaundry
+);
+
+// アプリを開いたときに自動判定
+checkLaundry();
+
+</script>
+
+</body>
+</html>
