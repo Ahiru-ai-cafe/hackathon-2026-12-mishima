@@ -62,10 +62,14 @@ class IndexTests(unittest.TestCase):
 
     def test_external_works(self):
         expected = [
+            "https://claude.ai/artifact/GurPAkA5G8YxVHaPedxS5P?v=2",
             "https://chiaki940.github.io/tea-website/",
             "https://akikomlky.github.io/sadou/",
             "https://numakita-bayashi.github.io/numakita-bayashi/",
             "https://script.google.com/macros/s/AKfycbyjmsPfNVJ8CWLPcBA5L5HJDs_ZQvzvF4ShVSVV2LtLXSflULyJ8g1AjbbBcLsDhVZE/exec",
+            "https://morikawa001.github.io/ashita-no-shiori/index.html?v=boundaries",
+            "https://sanpo-quest-4827.pages.dev/",
+            "https://nagakurashoten.github.io/izuppo-site/#/spot/261",
         ]
         external = [url for url in self.page.work_links
                     if urlsplit(url).scheme or urlsplit(url).netloc]
