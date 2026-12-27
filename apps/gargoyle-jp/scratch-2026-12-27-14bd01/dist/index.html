@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5bb4ee">
+<title>さんぽクエスト</title>
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700&family=RocknRoll+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="さんぽ">
+<meta name="robots" content="noindex">
+<script>navigator.serviceWorker?.register('sw.js').catch(() => {});</script>
+</head>
+<body>
+<div id="map" role="application" aria-label="地図"></div>
+<div id="guide" hidden>
+  <div id="turn" role="status" hidden><svg viewBox="-14 -14 28 28" aria-hidden="true"><path id="turn-icon"/></svg><p><span id="turn-dist"></span><b id="turn-text"></b><span id="turn-then"></span></p></div>
+  <span id="left" role="status"></span><button id="follow" hidden>現在地を追う</button></div>
+
+<main id="panel">
+  <nav class="tabs" role="tablist" aria-label="画面">
+    <button role="tab" id="tab-plan" aria-controls="plan" aria-selected="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M25 4L28 7L15 20L12 17Z"/><path fill="#ffd24a" d="M8 15L17 24L14.500 26.500L5.500 17.500Z"/><path fill="#c8743c" d="M8.500 20.500L11.500 23.500L7 28L4 25Z"/></svg><span>クエスト</span></button>
+    <button role="tab" id="tab-log" aria-controls="log" aria-selected="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#e0523f" d="M9 3H15L17 12H12ZM23 3H17L15 12H20Z"/><circle cx="16" cy="20" r="8.500" fill="#ffd24a"/><path fill="#fff" d="M16 14.500L17.700 18.200L21.500 18.600L18.600 21.200L19.500 25L16 23L12.500 25L13.400 21.200L10.500 18.600L14.300 18.200Z" stroke-width="1.200"/></svg><span>記録</span></button>
+    <button role="tab" id="tab-book" aria-controls="book" aria-selected="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#3f7fd8" d="M3 7H29V27H3Z"/><path fill="#fff8e0" d="M16 8Q10 4 5 6V24Q11 22 16 26Q21 22 27 24V6Q22 4 16 8Z"/><path fill="none" d="M16 8V26M8 11L13 12M8 15L13 16M19 12L24 11M19 16L24 15"/></svg><span>冒険の書</span></button>
+    <button role="tab" id="tab-set" aria-controls="set" aria-selected="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#a9b8d4" d="M13.500 3H18.500L19.500 7L23.500 9L27.300 7.500L29.500 12L26.500 15V18L29.500 20.500L27 25L23 24L19.500 26L18.500 29.500H13.500L12.500 26L9 24L5 25L2.500 20.500L5.500 18V15L2.500 12L5 7.500L9 9L12.500 7Z"/><circle cx="16" cy="16.500" r="5" fill="#fff"/></svg><span>設定</span></button>
+  </nav>
+  <p id="notice" role="status" hidden></p>
+  <div id="status" class="win" aria-label="レベル">
+    <div class="stage">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <canvas id="stage-hero" class="hero" aria-hidden="true"></canvas>
+      <p class="hud"><span id="lv"></span><span id="rank"></span></p>
+    </div>
+    <div class="exp"><span>経験値</span><div class="bar"><i id="exp-bar"></i></div><span id="exp"></span></div>
+    <div class="talk"><canvas id="guide-face" aria-hidden="true"></canvas>
+      <p id="say"><span class="sr" role="status"></span><span aria-hidden="true"></span><span aria-hidden="true" class="off"></span></p></div>
+  </div>
+
+  <section id="plan" role="tabpanel" aria-labelledby="tab-plan">
+    <div class="win"><h2>旅立ちの地</h2>
+    <div class="seg" id="shape" role="group" aria-label="コースの形">
+      <button data-v="loop">一周する</button><button data-v="back">往復する</button><button data-v="to">目的地へ</button>
+    </div>
+    <button type="button" id="here" class="main">現在地から出発する</button>
+    <form id="search" class="row">
+      <input id="q" type="search" placeholder="別の住所・駅名" aria-label="出発地点を住所や駅名で探す" enterkeyhint="search">
+      <button>探す</button>
+    </form>
+    <p id="start-label" class="place" role="status"></p>
+    </div>
+    <div id="dest-win" class="win" hidden><h2>目的地</h2>
+    <form id="dest-search" class="row">
+      <input id="dest-q" type="search" placeholder="住所・駅名" aria-label="目的地を住所や駅名で探す" enterkeyhint="search">
+      <button>探す</button>
+    </form>
+    <p id="dest-label" class="place" role="status"></p>
+    <p class="sub">地図をタップしたときに決める場所</p>
+    <div class="seg" id="tap" role="group" aria-label="地図をタップしたときに決める場所">
+      <button data-v="start">旅立ちの地</button><button data-v="dest">目的地</button>
+    </div>
+    </div>
+    <div id="weather" class="win" aria-live="polite" hidden></div>
+
+    <div class="win"><h2>今日の目標</h2>
+    <div class="seg" id="kind" role="group" aria-label="目標の種類">
+      <button data-v="min">時間</button><button data-v="kcal">カロリー</button><button data-v="km">距離</button><button data-v="steps">歩数</button>
+    </div>
+    <div class="goal">
+      <output id="goal-num" for="goal"></output>
+      <input id="goal" type="range" aria-label="目標の値">
+      <p id="goal-sub" class="sub"></p>
+    </div>
+    <div class="two">
+      <div class="seg" id="pace" role="group" aria-label="歩く速さ">
+        <button data-v="slow">ゆっくり</button><button data-v="normal">ふつう</button><button data-v="brisk">早歩き</button>
+      </div>
+    </div>
+    <button id="suggest" class="main">クエストを探す</button>
+    </div>
+    <div id="courses" aria-live="polite"></div>
+    <div id="course-actions" hidden>
+      <button id="go" class="main">冒険に出る</button>
+      <a id="gmaps" class="btn" target="_blank" rel="noopener">Googleマップで開く</a>
+    </div>
+  </section>
+
+  <section id="walk" aria-label="散歩中" hidden>
+    <div class="win"><h2>冒険中</h2>
+    <p id="walk-name" class="sub"></p>
+    <p id="clock" role="timer">0:00</p>
+    <div class="trail" aria-hidden="true"><canvas id="walk-hero" class="hero"></canvas><b></b></div>
+    <div class="bar"><i id="walk-bar"></i></div>
+    <p id="walk-left" class="sub"></p>
+    <dl class="stats"><div><dt>距離</dt><dd id="w-km"></dd></div><div><dt>消費</dt><dd id="w-kcal"></dd></div><div><dt>歩数の目安</dt><dd id="w-steps"></dd></div></dl>
+    <p id="gps" class="sub"></p>
+    <div class="row"><button id="pause">一時停止</button><button id="finish" class="main">歩き終える</button></div>
+    </div>
+  </section>
+
+  <section id="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+    <div class="win"><h2>今週の成果</h2>
+    <dl class="stats" id="week"></dl>
+    <p id="streak"></p>
+    </div>
+    <div class="win"><h2>勲章</h2><p id="medal-count" class="sub"></p><ul id="medals"></ul></div>
+    <div class="win"><h2>最近14日</h2>
+      <div class="seg small" id="metric" role="group" aria-label="グラフの項目">
+        <button data-v="minutes">時間</button><button data-v="km">距離</button><button data-v="kcal">カロリー</button>
+      </div>
+    <div id="chart"></div>
+    <details><summary>表で見る</summary><table id="chart-table"></table></details>
+    </div>
+    <div class="win"><h2>これまでの冒険</h2><button id="add">手で追加</button>
+    <ul id="walks"></ul>
+    </div>
+  </section>
+
+  <section id="book" role="tabpanel" aria-labelledby="tab-book" hidden>
+    <div class="win" id="book-empty"><h2>冒険の書</h2><p>まだ白紙です。散歩を終えるたびに、その日の道と天気から1話ずつ物語が書かれます。</p></div>
+    <div id="book-body">
+      <article id="page">
+        <header><span id="page-date"></span><span id="page-sky"></span></header>
+        <canvas id="page-art" role="img"></canvas>
+        <h2 id="page-title"></h2>
+        <div id="page-text"></div>
+      </article>
+      <div class="row turnbar"><button id="page-next">◀ 次の話</button><button id="page-prev">前の話 ▶</button></div>
+    </div>
+    <div class="win" id="toc-win"><h2>目次</h2><ol id="toc"></ol></div>
+  </section>
+
+  <section id="set" role="tabpanel" aria-labelledby="tab-set" hidden>
+    <div class="win" id="manual"><h2>冒険の手引き</h2>
+    <p class="sub">知りたい項目を押すと開きます。</p>
+    <details name="manual"><summary>はじめての散歩</summary><div><ol><li>この「設定」で体重、身長、1日の目標を入れて「保存」を押します。カロリーと歩数の計算に使います。</li><li>「クエスト」を開き、「現在地から出発する」を押します。位置情報の許可を求められたら許可してください。ボタンが緑色の「✓」になれば決まりです。</li><li>「今日の目標」で時間などを決め、「クエストを探す」を押します。</li><li>出てきた依頼書から1枚を選び、「冒険に出る」を押します。</li><li>歩き終わったら「歩き終える」、続けて「保存」を押します。冒険の書に1話増えます。</li></ol></div></details>
+    <details name="manual"><summary>出発地点と行き先を決める</summary><div><ul><li><b>出発地点</b>は、現在地のほか、住所や駅名で探すか、地図をタップして決められます。</li><li><b>一周する</b>は、ぐるっと回って出発地点に戻ります。</li><li><b>往復する</b>は、行った道を引き返して戻ります。</li><li><b>目的地へ</b>は、決めた場所まで歩く片道です。帰りの時間は含まれません。目的地は直線で25km以内にしてください。</li></ul><p>「目的地へ」のときは、地図をタップして決めるのが出発地点か目的地かを、「目的地」の枠の下で切り替えられます。</p></div></details>
+    <details name="manual"><summary>依頼書の見方</summary><div><ul><li>目標は、時間、カロリー、距離、歩数のどれかで決めます。</li><li>★は歩く時間の長さです。20分までが1つで、110分を超えると5つになります。</li><li>「◯%は同じ道を通ります」は、行きと帰りなどで重なる道の割合です。</li><li>気に入る道がなければ、「別のクエストを探す」を押すと向きを変えて探し直します。</li><li>「Googleマップで開く」を押すと、Googleマップで道を見られます。そのときの道は、アプリの線と少し違うことがあります。</li></ul></div></details>
+    <details name="manual"><summary>散歩中の画面</summary><div><ul><li>地図の赤い矢印が今いる場所です。歩いた道は赤い線で残ります。</li><li>コースの近くを歩いている間は、GPSのずれを直して、矢印を道の上に合わせます。実際と違うと感じたら、「設定」の「ずれを自動で直す」を外して「保存」を押してください。</li><li>右上に、次に曲がる方向と残りの距離が出ます。金色の丸は次の曲がり角です。</li><li>地図を指で動かすと、追いかけるのをやめます。「現在地を追う」で戻ります。</li><li>休むときは「一時停止」を押します。止めている間は時間も距離も数えません。</li><li>画面を消したり別のアプリを開いたりすると、現在地の記録が止まることがあります。時間は進み続けます。戻ると、その間に動いた分を直線の距離で足すので、実際より短くなりがちです。距離は歩き終えたときに直せます。</li></ul><p>歩きながらの操作は危険です。画面は安全な場所で立ち止まって見てください。案内より、実際の信号や標識、通行止めを優先してください。</p></div></details>
+    <details name="manual"><summary>レベルと勲章</summary><div><ul><li>消費1kcalが経験値1になります。経験値がたまるとレベルが上がり、称号も変わります。</li><li>勲章は、連続日数や合計の距離などで手に入ります。条件と進み具合は「記録」で見られます。</li><li>アプリを使わずに歩いた日は、「記録」の「手で追加」で足せます。</li><li>記録を削除すると、その経験値と物語も消えます。</li></ul></div></details>
+    <details name="manual"><summary>冒険の書</summary><div><p>散歩を1回終えるたびに、物語が1話進みます。歩いた距離、天気、時間帯、道の形、書いたメモが、文章と挿絵に入ります。6話で1章です。目次から前の話も読めます。</p></div></details>
+    <details name="manual"><summary>困ったとき</summary><div><dl><dt>現在地が取れない、ずれている</dt><dd>スマホの設定で、このアプリかブラウザの位置情報を許可し、「正確な位置情報」もオンにしてください。建物の中やビルの間では、ずれやすくなります。出発地点は、地図の黒い丸を指で動かすか、正しい場所をタップして直せます。散歩中のずれは自動で直しますが、コースから大きく外れたずれは直せません。</dd><dt>クエストが見つからない</dt><dd>電波のよい場所でもう一度試すか、目標の長さや出発地点を少し変えてください。</dd><dt>電波がない</dt><dd>一度開いたことがあれば、アプリは開けることがあります。地図、クエスト探し、天気には通信が必要です。</dd><dt>新しい画面にならない</dt><dd>一度開いて10秒ほど待ち、完全に閉じてから開き直してください。</dd></dl></div></details>
+    <details name="manual"><summary>記録を守る</summary><div><p>記録は、このスマホ(またはPC)のブラウザの中だけにあります。ほかの人からは見えませんが、アプリの削除やブラウザのデータ消去で消えることがあります。</p><p>ときどき、下の「バックアップ」の「書き出す」でファイルに残してください。新しいスマホでは「読み込む」で戻せます。体重などの設定は入らないので、入れ直してください。</p></div></details>
+    </div>
+    <form id="profile">
+      <div class="win"><h2>からだと目標</h2>
+      <label>体重 <span><input name="weight" type="number" min="20" max="250" step="0.1" required> kg</span></label>
+      <label>身長 <span><input name="height" type="number" min="80" max="230" required> cm</span></label>
+      <label>1日の目標 <span><input name="daily" type="number" min="5" max="300" required> 分</span></label>
+      </div>
+      <div class="win"><h2>現在地</h2>
+      <label>ずれを自動で直す <input name="steady" type="checkbox"></label>
+      <p class="sub">出発地点は何度か測ってまとめ、近くの道に合わせます。散歩中はGPSのふらつきをならし、コースの近くでは道の上に合わせます。道から離れたときは合わせません。</p>
+      </div>
+      <div class="win"><h2>Googleマップ</h2>
+      <label class="stack">APIキー <input name="key" type="password" autocomplete="off" spellcheck="false"></label>
+      <p class="sub">キーはこの端末のブラウザにだけ保存します。空のときはOpenStreetMapで表示し、出発地点と目的地の近くの座標を経路検索の公開サーバーに送ります。</p>
+      <p class="sub">天気は、出発地点を約1km単位に丸めてOpen-Meteoに問い合わせます。</p>
+      </div>
+      <button class="main">保存</button>
+    </form>
+    <div class="win"><h2>バックアップ</h2>
+    <p class="sub">記録はこのブラウザの中だけにあります。機種変更の前に書き出してください。</p>
+    <div class="row"><button id="export">書き出す</button><button id="import">読み込む</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+    </div>
+  </section>
+</main>
+
+<aside id="side" aria-label="冒険のようす">
+  <div class="win"><h2>冒険カレンダー</h2>
+    <div class="cal-head"><button id="cal-prev" aria-label="前の月">◀</button><span id="cal-title" aria-live="polite"></span><button id="cal-next" aria-label="次の月">▶</button></div>
+    <div id="cal"></div>
+  </div>
+  <div class="win"><h2>最新の冒険</h2>
+    <button id="latest" hidden><canvas id="latest-art" aria-hidden="true"></canvas><span id="latest-title"></span></button>
+    <p id="latest-empty" class="sub">最初の散歩を終えると、ここに物語の挿絵が飾られます。</p>
+  </div>
+  <div class="win" id="foot"><h2>旅の足あと</h2>
+    <dl><div><dt>歩いた距離</dt><dd id="f-km"></dd></div><div><dt>歩数の目安</dt><dd id="f-steps"></dd></div><div><dt>冒険の回数</dt><dd id="f-count"></dd></div></dl>
+    <p id="f-rank"></p>
+  </div>
+</aside>
+
+<dialog id="editor">
+  <form method="dialog" id="edit-form">
+    <h2>冒険の記録</h2>
+    <label>日時 <input name="date" type="datetime-local" required></label>
+    <label>時間 <span><input name="minutes" type="number" min="1" max="1440" step="1" required> 分</span></label>
+    <label>距離 <span><input name="km" type="number" min="0.01" max="100" step="0.01" required> km</span></label>
+    <label class="stack">メモ <input name="memo" maxlength="200"></label>
+    <p id="edit-note" class="sub"></p>
+    <div class="row"><button type="button" id="edit-cancel"></button><button class="main" value="save">保存</button></div>
+  </form>
+</dialog>
+<dialog id="result" aria-labelledby="r-title">
+  <form method="dialog">
+    <h2 id="r-title">クエスト達成!</h2>
+    <div class="r-stage"><canvas id="r-hero" class="hero" aria-hidden="true"></canvas></div>
+    <dl class="stats" id="r-stats"></dl>
+    <p class="hud"><span id="r-lv"></span><span id="r-exp"></span></p>
+    <div class="bar"><i id="r-bar"></i></div>
+    <p id="r-up" hidden></p>
+    <ul id="r-medals"></ul>
+    <button class="main">冒険の書を読む</button>
+  </form>
+</dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
