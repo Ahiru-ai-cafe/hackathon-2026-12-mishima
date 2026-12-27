@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>自動スクリーンショット</title>
+<style>
+:root{--ink:#182c39;--muted:#60717d;--line:#d9e2e7;--bg:#f3f6f7;--paper:#fff;--accent:#17675f;--active:#12564e;--soft:#e8f3ef;--warn:#a43c32;--radius:14px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}button,input,select{font:inherit}button,select,input[type=number]{min-height:43px}button{border:1px solid var(--line);border-radius:9px;padding:9px 14px;background:#fff;color:var(--ink);cursor:pointer;font-weight:650;line-height:1.25}button:hover:not(:disabled){background:#f0f5f5}button:disabled{opacity:.43;cursor:not-allowed}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.primary:hover:not(:disabled){background:var(--active)}.danger{color:var(--warn)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #91c6ba;outline-offset:2px}
+header{background:#fff;border-bottom:1px solid var(--line)}.header-inner{max-width:1200px;margin:auto;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;gap:13px;align-items:center}.logo{width:43px;height:43px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:24px;border-radius:12px;flex:none}h1{font-size:23px;margin:0;line-height:1.25;letter-spacing:-.035em}header p{margin:3px 0 0;color:var(--muted);font-size:13px}.privacy{font-size:12px;color:var(--accent);font-weight:700;white-space:nowrap;background:var(--soft);padding:7px 10px;border-radius:6px}
+main{max-width:1200px;margin:auto;padding:26px 28px 48px}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}.panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden;min-width:0}.pad{padding:20px}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}h2{font-size:17px;margin:0;font-weight:750}.label{font-size:13px;font-weight:700;display:block;margin:0 0 6px}.section+.section{border-top:1px solid var(--line);padding-top:17px;margin-top:17px}.source{display:grid;grid-template-columns:1fr 1fr;gap:8px}.source button{font-size:14px;min-height:57px}.source button.chosen{border-color:var(--accent);background:var(--soft);color:var(--accent)}.hint{font-size:12px;line-height:1.6;color:var(--muted);margin:7px 0 0}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{min-width:0}.input-unit{display:flex;align-items:center;gap:8px}input[type=number],select{border:1px solid #ccd9de;border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);width:100%;min-width:0}label.check{display:flex;align-items:center;gap:9px;font-size:14px;margin:11px 0 0;cursor:pointer}input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}input[type=range]{width:100%;accent-color:var(--accent);min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1 1 auto}.full{width:100%}.file-name{margin:10px 0 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.message{padding:11px 12px;background:#f2f6f7;border-radius:8px;line-height:1.6;font-size:13px;color:var(--muted);margin:13px 0 0;overflow-wrap:anywhere}.message.error{background:#fff1ef;color:var(--warn)}.message.ok{background:var(--soft);color:var(--active)}
+.preview-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.status{font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--muted)}.status:before{content:"";width:8px;height:8px;border-radius:50%;background:#92a1aa}.status.live{color:var(--active)}.status.live:before{background:#278b70}.status.recording{color:var(--warn)}.status.recording:before{background:#d94b3d;box-shadow:0 0 0 3px #fae3de}.preview-wrap{background:#15222b;padding:12px;min-height:250px;display:flex;align-items:center;justify-content:center}.stage{width:100%;max-height:57vh;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:5px;background:#0d1820;display:grid;place-items:center}.stage video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;visibility:hidden}.stage.has-source video{visibility:visible}.placeholder{color:#b0c3cf;text-align:center;padding:18px}.placeholder b{color:#f4f7fa;display:block;font-size:17px;margin-bottom:7px}.placeholder .symbol{font-size:39px;margin-bottom:10px}.stage.has-source .placeholder{display:none}.overlay{position:absolute;inset:0;touch-action:none;pointer-events:none;overflow:hidden}.overlay.enabled{pointer-events:auto;cursor:crosshair}.crop-box{position:absolute;border:2px solid #9ce6ce;box-shadow:0 0 0 200vmax #0007;display:none;pointer-events:none}.preview-foot{padding:14px 20px;display:grid;gap:10px}.video-controls{display:flex;align-items:center;gap:12px}.time{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);white-space:nowrap}.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}.gallery-panel{margin-top:20px}.gallery-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.count{color:var(--accent);background:var(--soft);padding:3px 8px;border-radius:5px;font-size:12px;margin-left:8px}.export{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.export select{width:auto;max-width:100%;min-height:39px;font-size:13px;padding:7px}.export button{min-height:39px;font-size:13px}.gallery{padding:16px 20px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:13px}.empty{grid-column:1/-1;padding:42px 10px;text-align:center;color:var(--muted);border:1px dashed #c7d4d9;border-radius:9px;font-size:14px}.shot{border:1px solid var(--line);border-radius:9px;overflow:hidden;min-width:0;background:#fff}.shot .image{width:100%;aspect-ratio:16/10;background:#e8edef;object-fit:contain;display:block;cursor:zoom-in}.shot-info{padding:9px 10px 10px}.shot-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;gap:5px}.shot-size{color:var(--muted);font-size:11px;font-weight:400}.shot-actions{display:flex;gap:4px;margin-top:9px}.shot-actions button{min-height:32px;padding:5px 8px;font-size:12px;flex:1}.footnote{font-size:12px;color:var(--muted);margin:14px 2px 0}dialog{border:0;border-radius:12px;max-width:min(96vw,1100px);max-height:94vh;padding:12px;background:#fff;box-shadow:0 20px 80px #0005}dialog::backdrop{background:#0009}dialog img{display:block;max-width:100%;max-height:76vh;object-fit:contain;margin:auto}.dialog-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}progress{width:100%;accent-color:var(--accent);height:9px;display:block}.hidden,[hidden]{display:none!important}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.header-inner{padding:16px}.privacy{display:none}main{padding:16px}.preview-wrap{min-height:180px}.stage{max-height:52vh}.gallery{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));padding:12px}.gallery-head{padding:14px}.pad{padding:16px}.preview-head,.preview-foot{padding:14px}.layout{gap:14px}.gallery-panel{margin-top:14px}}
+@media(max-width:410px){h1{font-size:20px}.brand{gap:9px}.logo{width:36px;height:36px}.gallery{grid-template-columns:1fr}.field-row{gap:7px}.shot-actions button{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand"><div class="logo" aria-hidden="true">▣</div><div><h1>自動スクリーンショット</h1><p>画面・動画から静止画を整理して保存</p></div></div><span class="privacy">端末内処理・外部送信なし</span></div></header>
+<main>
+<div class="layout">
+<aside class="panel pad" aria-label="撮影設定">
+<div class="section"><h2 class="panel-title">撮影対象</h2>
+<div class="source"><button id="screenBtn">画面を共有</button><button id="videoBtn">動画ファイル</button></div>
+<input id="file" type="file" accept="video/*" hidden>
+<p class="file-name" id="sourceName">撮影対象が選択されていません。</p>
+<p class="hint">利用権限のある画面・動画を選んでください。</p>
+<button id="release" class="full" style="margin-top:10px" disabled>接続を解除</button></div>
+<div class="section"><h2 class="panel-title">撮影設定</h2>
+<label class="label" for="interval">撮影間隔（秒）</label><div class="input-unit"><input id="interval" type="number" min="0.5" max="3600" step="0.5" value="5"><span>秒</span></div>
+<div id="videoRange" hidden style="margin-top:13px"><div class="field-row"><div class="field"><label class="label" for="startTime">開始位置（秒）</label><input id="startTime" type="number" min="0" step="0.1" value="0"></div><div class="field"><label class="label" for="endTime">終了位置（秒）</label><input id="endTime" type="number" min="0" step="0.1" value="0"></div></div><p class="hint">動画の再生時間を指定して抽出します。</p></div>
+<label class="check"><input id="cropToggle" type="checkbox">撮影範囲を指定する</label>
+<p id="cropHint" class="hint">オンにしてプレビュー上をドラッグすると範囲を指定できます。</p>
+<button id="clearCrop" class="full" style="margin-top:9px" disabled>範囲をリセット</button></div>
+<div class="section"><h2 class="panel-title">撮影操作</h2><button id="startBtn" class="primary full" disabled>▶ 自動撮影を開始</button>
+<div class="actions" style="margin-top:8px"><button id="pauseBtn" disabled>一時停止</button><button id="stopBtn" disabled>終了</button></div>
+<button id="manualBtn" class="full" style="margin-top:8px" disabled>現在の画面を1枚撮影</button>
+<div id="notice" class="message" role="status" aria-live="polite">最初に撮影対象を選んでください。</div>
+<progress id="progress" hidden max="100" value="0" style="margin-top:10px"></progress>
+<p class="hint">最大200枚。画面共有中はこのタブを開いたままにしてください。</p></div>
+</aside>
+<section class="panel" aria-label="プレビュー">
+<div class="preview-head"><h2>プレビュー</h2><span id="status" class="status">未接続</span></div>
+<div class="preview-wrap"><div id="stage" class="stage"><video id="preview" muted playsinline></video><div class="placeholder"><div class="symbol" aria-hidden="true">▤</div><b>撮影対象を選択してください</b>ここに画面や動画が表示されます</div><div id="overlay" class="overlay"><div id="cropBox" class="crop-box"></div></div></div></div>
+<div class="preview-foot"><div id="videoControls" class="video-controls" hidden><button id="playBtn" disabled>再生</button><input id="seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="動画の再生位置"><span id="timeText" class="time">0:00 / 0:00</span></div><div class="meta"><span id="dimensions">解像度 —</span><span id="cropInfo">撮影範囲：全体</span></div></div>
+</section>
+</div>
+<section class="panel gallery-panel"><div class="gallery-head"><div><h2>撮影した画像 <span id="count" class="count">0 枚</span></h2><div class="hint" id="storage">まだ画像はありません</div></div><div class="export"><select id="orientation" aria-label="PDFの用紙の向き"><option value="portrait">A4 縦</option><option value="landscape">A4 横</option></select><select id="perPage" aria-label="PDFの1ページあたりの画像数"><option value="1">1枚 / ページ</option><option value="2" selected>2枚 / ページ</option><option value="3">3枚 / ページ</option><option value="4">4枚 / ページ</option></select><button id="pdfBtn" class="primary" disabled>PDF保存</button><button id="clearAll" class="danger" disabled>全削除</button></div></div><div id="gallery" class="gallery"><div class="empty">撮影した画像がここに並びます。画像ごとにPNG保存や順番の変更ができます。</div></div></section>
+<p class="footnote">画像はページを閉じると消えます。必要な画像・PDFは事前に保存してください。画面共有の許可が必要な場合は、ブラウザの案内に従ってください。</p>
+</main>
+<dialog id="lightbox"><div class="dialog-bar"><strong id="lightTitle">画像</strong><button id="closeLight">閉じる</button></div><img id="lightImage" alt="撮影画像の拡大表示"></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const video=$("preview"),stage=$("stage"),overlay=$("overlay"),cropBox=$("cropBox");
+const MAX_SHOTS=200,MAX_BYTES=180*1024*1024,MAX_EDGE=3840;
+let source=null,stream=null,videoURL=null,sourceSerial=0,connecting=false;
+let jobs=[],bytesUsed=0,crop=null,drag=null;
+let mode="idle",busy=false,capturing=false,timer=null,session=0,nextTime=0,intervalMs=5000,started=0,localPlan=null,uid=0,exporting=false;
+const ready=()=>!!source&&video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2;
+const fmt=s=>{s=Math.max(0,Number(s)||0);const m=Math.floor(s/60);return m+":"+String(Math.floor(s%60)).padStart(2,"0")};
+const precise=s=>Number(s).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"秒";
+function message(text,type=""){ $("notice").textContent=text;$("notice").className="message"+(type?" "+type:"") }
+function resizeStage(){
+ if(video.videoWidth&&video.videoHeight){
+  const ratio=video.videoWidth/video.videoHeight;
+  stage.style.aspectRatio=ratio;
+  stage.style.maxWidth="min(100%, "+(ratio*57)+"vh)";
+  $("dimensions").textContent="解像度 "+video.videoWidth+" × "+video.videoHeight;
+ }else{stage.style.aspectRatio="16 / 9";stage.style.maxWidth="100%";$("dimensions").textContent="解像度 —"}
+ drawCrop();
+}
+function update(){
+ const active=mode!=="idle",can=ready(),limited=jobs.length>=MAX_SHOTS||bytesUsed>=MAX_BYTES;
+ const locked=active||busy||capturing||connecting||exporting;
+ $("screenBtn").disabled=locked;$("videoBtn").disabled=locked;$("release").disabled=!source||locked;
+ $("screenBtn").classList.toggle("chosen",source==="screen");$("videoBtn").classList.toggle("chosen",source==="video");
+ $("interval").disabled=locked;$("startTime").disabled=locked;$("endTime").disabled=locked;$("cropToggle").disabled=locked;$("clearCrop").disabled=locked||!crop;
+ $("startBtn").disabled=!can||locked||limited;
+ $("manualBtn").disabled=!can||locked||limited;
+ $("pauseBtn").disabled=!active||busy&&mode==="paused";$("pauseBtn").textContent=mode==="paused"?"再開":"一時停止";$("stopBtn").disabled=!active;
+ $("videoRange").hidden=source!=="video";$("videoControls").hidden=source!=="video";
+ $("seek").disabled=locked||!can;$("playBtn").disabled=locked||!can;$("playBtn").textContent=video.paused?"再生":"停止";
+ let status=mode==="running"?"撮影中":mode==="paused"?"一時停止":connecting?"接続中":can?"準備完了":"未接続";
+ $("status").textContent=status;$("status").className="status"+(mode==="running"?" recording":can?" live":"");
+ overlay.classList.toggle("enabled",can&&!locked&&$("cropToggle").checked);
+ stage.classList.toggle("has-source",can);
+ $("pdfBtn").disabled=!jobs.length||exporting||active||busy||capturing;
+ $("clearAll").disabled=!jobs.length||exporting||active||busy||capturing;
+ $("orientation").disabled=exporting;$("perPage").disabled=exporting;
+ $("count").textContent=jobs.length+" 枚";$("storage").textContent=jobs.length?"画像データ 約 "+(bytesUsed/1048576).toFixed(1)+" MB":"まだ画像はありません";
+ drawCrop();
+}
+function stopAuto(text="撮影を終了しました。"){
+ session++;clearTimeout(timer);timer=null;mode="idle";localPlan=null;$("progress").hidden=true;
+ if(source==="video")video.pause();
+ if(text)message(text,"ok");
+ update();
+}
+function releaseSource(){
+ stopAuto("");sourceSerial++;
+ const old=stream;stream=null;source=null;
+ if(old)old.getTracks().forEach(t=>t.stop());
+ video.pause();video.srcObject=null;video.removeAttribute("src");video.load();
+ if(videoURL){URL.revokeObjectURL(videoURL);videoURL=null}
+ crop=null;drag=null;$("cropToggle").checked=false;
+ $("sourceName").textContent="撮影対象が選択されていません。";resizeStage();update();
+}
+function waitFrame(timeout=10000){
+ if(ready())return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  const done=()=>{if(ready()){clean();resolve()}};
+  const fail=()=>{clean();reject(Error("映像を読み込めませんでした。"))};
+  const id=setTimeout(fail,timeout);
+  function clean(){clearTimeout(id);video.removeEventListener("loadeddata",done);video.removeEventListener("canplay",done);video.removeEventListener("error",fail)}
+  video.addEventListener("loadeddata",done);video.addEventListener("canplay",done);video.addEventListener("error",fail,{once:true});
+ })
+}
+$("screenBtn").addEventListener("click",async()=>{
+ if(!navigator.mediaDevices?.getDisplayMedia){message("このブラウザでは画面共有を開始できません。ChromeまたはEdgeで開くか、動画ファイルを選んでください。","error");return}
+ // Keep the permission prompt in the original user gesture.
+ connecting=true;update();
+ try{
+  const newStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+  releaseSource();stream=newStream;source="screen";const serial=sourceSerial;
+  const track=stream.getVideoTracks()[0];
+  track.addEventListener("ended",()=>{if(sourceSerial===serial&&source==="screen"){releaseSource();message("画面共有が終了しました。撮影済みの画像は残っています。","ok")}});
+  video.srcObject=stream;
+  $("sourceName").textContent="画面共有（選択した画面・ウィンドウ・タブ）";
+  await video.play();await waitFrame();
+  if(sourceSerial===serial){resizeStage();message("準備ができました。必要に応じて撮影範囲を選んでください。","ok")}
+ }catch(e){if(source==="screen"&&!ready())releaseSource();message(e.name==="NotAllowedError"?"画面共有がキャンセルされたか、許可されませんでした。":"画面共有を開始できませんでした。"+(e.message||""),"error")}
+ finally{connecting=false;update()}
+});
+$("videoBtn").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async()=>{
+ const file=$("file").files[0];$("file").value="";if(!file)return;
+ connecting=true;releaseSource();source="video";const serial=sourceSerial;update();
+ try{
+  videoURL=URL.createObjectURL(file);video.src=videoURL;video.load();await waitFrame();
+  if(serial!==sourceSerial)return;
+  if(!Number.isFinite(video.duration)||video.duration<=0)throw Error("再生時間を取得できません。");
+  $("sourceName").textContent=file.name;
+  $("startTime").value="0";$("startTime").max=video.duration;
+  $("endTime").value=String(video.duration);$("endTime").max=video.duration;
+  $("seek").max=video.duration;$("seek").value=0;
+  resizeStage();syncTime();message("動画を読み込みました。開始位置と終了位置を設定できます。","ok");
+ }catch(e){if(serial===sourceSerial){releaseSource();message("動画を読み込めませんでした。対応するMP4・WebMなどをお試しください。","error")}}
+ finally{connecting=false;update()}
+});
+$("release").addEventListener("click",()=>{releaseSource();message("接続を解除しました。撮影済みの画像は残っています。","ok")});
+video.addEventListener("loadedmetadata",resizeStage);video.addEventListener("resize",resizeStage);window.addEventListener("resize",drawCrop);
+function syncTime(){if(source==="video"){$("seek").value=video.currentTime;$("timeText").textContent=fmt(video.currentTime)+" / "+fmt(video.duration)}}
+video.addEventListener("timeupdate",syncTime);video.addEventListener("play",update);video.addEventListener("pause",update);
+$("playBtn").addEventListener("click",async()=>{if(video.paused){try{await video.play()}catch(e){message("動画を再生できませんでした。","error")}}else video.pause();update()});
+$("seek").addEventListener("input",()=>{if(source==="video"&&ready()){video.pause();video.currentTime=Number($("seek").value);syncTime()}});
+function rect(){const w=stage.clientWidth,h=stage.clientHeight;const scale=Math.min(w/(video.videoWidth||1),h/(video.videoHeight||1));const vw=video.videoWidth*scale,vh=video.videoHeight*scale;return{x:(w-vw)/2,y:(h-vh)/2,w:vw,h:vh}}
+function drawCrop(){
+ const enabled=$("cropToggle").checked&&crop&&video.videoWidth>0;
+ if(!enabled){cropBox.style.display="none";$("cropInfo").textContent="撮影範囲：全体";return}
+ const r=rect();cropBox.style.display="block";cropBox.style.left=(r.x+crop.x*r.w)+"px";cropBox.style.top=(r.y+crop.y*r.h)+"px";cropBox.style.width=(crop.w*r.w)+"px";cropBox.style.height=(crop.h*r.h)+"px";
+ $("cropInfo").textContent="撮影範囲："+Math.round(crop.w*video.videoWidth)+" × "+Math.round(crop.h*video.videoHeight);
+}
+function point(e){let r=rect(),b=stage.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-b.left-r.x)/Math.max(1,r.w))),y:Math.max(0,Math.min(1,(e.clientY-b.top-r.y)/Math.max(1,r.h)))}}
+overlay.addEventListener("pointerdown",e=>{if(!overlay.classList.contains("enabled")||e.button!==0)return;e.preventDefault();const p=point(e);drag={p,old:crop};overlay.setPointerCapture(e.pointerId);crop={x:p.x,y:p.y,w:0,h:0};drawCrop()});
+overlay.addEventListener("pointermove",e=>{if(!drag)return;const p=point(e),q=drag.p;crop={x:Math.min(p.x,q.x),y:Math.min(p.y,q.y),w:Math.abs(p.x-q.x),h:Math.abs(p.y-q.y)};drawCrop()});
+overlay.addEventListener("pointerup",()=>{if(!drag)return;if(!crop||crop.w<.005||crop.h<.005)crop=drag.old;drag=null;update()});
+overlay.addEventListener("pointercancel",()=>{if(drag){crop=drag.old;drag=null;update()}});
+$("cropToggle").addEventListener("change",update);
+$("clearCrop").addEventListener("click",()=>{crop=null;update()});
+function canvasBlob(canvas,type="image/png",quality){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("画像の作成に失敗しました。")),type,quality))}
+async function shot(label,token=null){
+ if(capturing||!ready()||jobs.length>=MAX_SHOTS||bytesUsed>=MAX_BYTES)return false;
+ capturing=true;update();const serial=sourceSerial;
+ try{
+  const vw=video.videoWidth,vh=video.videoHeight,r=$("cropToggle").checked&&crop?crop:{x:0,y:0,w:1,h:1};
+  const x=Math.max(0,Math.min(vw-1,Math.round(r.x*vw))),y=Math.max(0,Math.min(vh-1,Math.round(r.y*vh)));
+  const w=Math.max(1,Math.min(vw-x,Math.round(r.w*vw))),h=Math.max(1,Math.min(vh-y,Math.round(r.h*vh)));
+  const scale=Math.min(1,MAX_EDGE/Math.max(w,h));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+  const ctx=c.getContext("2d",{alpha:false});ctx.drawImage(video,x,y,w,h,0,0,c.width,c.height);
+  const blob=await canvasBlob(c);
+  if(serial!==sourceSerial||token!==null&&token!==session)return false;
+  if(bytesUsed+blob.size>MAX_BYTES){message("画像データが上限に達しました。保存後、不要な画像を削除してください。","error");return false}
+  const id=++uid,url=URL.createObjectURL(blob);jobs.push({id,url,blob,width:c.width,height:c.height,label});bytesUsed+=blob.size;renderGallery();return true;
+ }catch(e){message("撮影に失敗しました。"+(e.message||""),"error");return false}
+ finally{capturing=false;update()}
+}
+$("manualBtn").addEventListener("click",async()=>{if($("cropToggle").checked&&!crop){message("プレビュー上で撮影範囲をドラッグしてください。","error");return}if(source==="video")video.pause();if(await shot(source==="video"?precise(video.currentTime):new Date().toLocaleTimeString("ja-JP"))){message("画像を1枚追加しました。","ok")}});
+function intervalValue(){const n=Number($("interval").value);if(!Number.isFinite(n)||n<.5||n>3600){message("撮影間隔は0.5〜3600秒にしてください。","error");return null}return n}
+function seekFrame(t){
+ return new Promise((resolve,reject)=>{
+  let id;
+  function cleanup(){clearTimeout(id);video.removeEventListener("seeked",done);video.removeEventListener("error",err)}
+  function done(){cleanup();resolve()}
+  function err(){cleanup();reject(Error("指定位置の映像を読み込めません。"))}
+  if(Math.abs(video.currentTime-t)<.005&&video.readyState>=2&&!video.seeking){resolve();return}
+  video.addEventListener("seeked",done,{once:true});video.addEventListener("error",err,{once:true});id=setTimeout(err,15000);
+  video.currentTime=t;
+ });
+}
+function complete(text){stopAuto(text)}
+async function screenTick(token){
+ if(token!==session||mode!=="running")return;
+ busy=true;update();
+ const secs=(performance.now()-started)/1000;
+ const ok=await shot("経過 "+precise(secs),token);
+ busy=false;update();
+ if(token!==session||mode!=="running")return;
+ if(!ok||jobs.length>=MAX_SHOTS||bytesUsed>=MAX_BYTES){complete("撮影を停止しました。画像の保存・整理をしてください。");return}
+ nextTime+=intervalMs;while(nextTime<=performance.now())nextTime+=intervalMs;
+ timer=setTimeout(()=>screenTick(token),Math.max(0,nextTime-performance.now()));
+}
+async function localTick(token){
+ if(token!==session||mode!=="running"||!localPlan)return;
+ const plan=localPlan;
+ if(plan.index>=plan.times.length){complete("指定範囲の撮影が完了しました。");return}
+ if(jobs.length>=MAX_SHOTS||bytesUsed>=MAX_BYTES){complete("画像の上限に達したため撮影を停止しました。");return}
+ busy=true;update();
+ let ok=false;
+ try{
+  const t=plan.times[plan.index];await seekFrame(Math.min(t,Math.max(0,video.duration-.001)));
+  if(token===session&&mode==="running")ok=await shot(precise(t),token);
+ }catch(e){if(token===session){stopAuto("");message(e.message,"error")}}
+ finally{busy=false;update()}
+ if(token!==session||!localPlan)return;
+ if(mode==="paused"){
+  if(ok)plan.index++;
+  $("progress").value=100*plan.index/plan.times.length;update();return;
+ }
+ if(mode!=="running")return;
+ if(!ok){complete("撮影を停止しました。画像の保存・整理をしてください。");return}
+ plan.index++;$("progress").value=100*plan.index/plan.times.length;
+ message("動画から抽出中 "+plan.index+" / "+plan.times.length+" 枚");
+ timer=setTimeout(()=>localTick(token),0);
+}
+$("startBtn").addEventListener("click",()=>{
+ if(!ready()||mode!=="idle"||busy)return;
+ const n=intervalValue();if(n===null)return;
+ if($("cropToggle").checked&&!crop){message("プレビュー上で撮影範囲をドラッグしてください。","error");return}
+ intervalMs=n*1000;const token=++session;
+ if(source==="video"){
+  const a=Number($("startTime").value),b=Number($("endTime").value);
+  if($("startTime").value===""||$("endTime").value===""||!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<a||b>video.duration+.0001){message("開始位置・終了位置を動画の長さの範囲内に設定してください。","error");return}
+  const total=Math.floor((b-a)/n+1e-8)+1;
+  if(total>MAX_SHOTS-jobs.length){message("予定枚数が上限を超えます。撮影間隔を長くするか、時間範囲を短くしてください。予定 "+total+" 枚","error");return}
+  video.pause();localPlan={times:Array.from({length:total},(_,i)=>a+i*n),index:0};$("progress").hidden=false;$("progress").value=0;
+  mode="running";message("動画から静止画を抽出しています。");update();localTick(token);
+ }else{mode="running";started=performance.now();nextTime=started;message("自動撮影中です。");update();screenTick(token)}
+});
+$("pauseBtn").addEventListener("click",()=>{
+ if(mode==="running"){mode="paused";clearTimeout(timer);timer=null;message("一時停止しました。");update()}
+ else if(mode==="paused"&&!busy&&!capturing){mode="running";message("撮影を再開しました。");update();if(source==="video")localTick(session);else{nextTime=performance.now();screenTick(session)}}
+});
+$("stopBtn").addEventListener("click",()=>stopAuto());
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function move(id,delta){const i=jobs.findIndex(j=>j.id===id),k=i+delta;if(i<0||k<0||k>=jobs.length)return;[jobs[i],jobs[k]]=[jobs[k],jobs[i]];renderGallery();update()}
+function remove(id){if(exporting)return;const i=jobs.findIndex(j=>j.id===id);if(i<0)return;const [j]=jobs.splice(i,1);URL.revokeObjectURL(j.url);bytesUsed-=j.blob.size;renderGallery();update()}
+function mkButton(label,fn,disabled=false){const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;b.addEventListener("click",fn);return b}
+function renderGallery(){
+ const el=$("gallery");el.replaceChildren();
+ if(!jobs.length){const e=document.createElement("div");e.className="empty";e.textContent="撮影した画像がここに並びます。画像ごとにPNG保存や順番の変更ができます。";el.append(e);return}
+ jobs.forEach((j,i)=>{
+  const card=document.createElement("article");card.className="shot";
+  const img=document.createElement("img");img.className="image";img.src=j.url;img.alt="画像 "+(i+1);img.loading="lazy";img.addEventListener("click",()=>{$("lightTitle").textContent="画像 "+(i+1)+"　"+j.label;$("lightImage").src=j.url;$("lightbox").showModal()});card.append(img);
+  const info=document.createElement("div");info.className="shot-info";const title=document.createElement("div");title.className="shot-title";const n=document.createElement("span");n.textContent=(i+1)+". "+j.label;const size=document.createElement("span");size.className="shot-size";size.textContent=j.width+" × "+j.height;title.append(n,size);info.append(title);
+  const actions=document.createElement("div");actions.className="shot-actions";
+  const up=mkButton("↑",()=>move(j.id,-1),i===0);up.setAttribute("aria-label","前へ移動");
+  const down=mkButton("↓",()=>move(j.id,1),i===jobs.length-1);down.setAttribute("aria-label","後ろへ移動");
+  const save=mkButton("PNG",()=>download(j.blob,"capture-"+String(i+1).padStart(3,"0")+".png"));
+  const del=mkButton("削除",()=>remove(j.id));del.classList.add("danger");actions.append(up,down,save,del);info.append(actions);card.append(info);el.append(card)
+ });
+}
+$("closeLight").addEventListener("click",()=>$("lightbox").close());
+$("lightbox").addEventListener("close",()=>$("lightImage").removeAttribute("src"));
+$("clearAll").addEventListener("click",()=>{if(!confirm("撮影した画像をすべて削除しますか？"))return;jobs.forEach(j=>URL.revokeObjectURL(j.url));jobs=[];bytesUsed=0;renderGallery();update();message("画像をすべて削除しました。","ok")});
+// PDF generation: embed JPEG-encoded image copies into a simple, standards-compatible PDF.
+const enc=new TextEncoder();
+function pdfDocument(images,orientation,perPage){
+ const W=orientation==="landscape"?841.89:595.28,H=orientation==="landscape"?595.28:841.89;
+ const chunks=[],offsets=[0];let length=0;
+ const push=v=>{let a=typeof v==="string"?enc.encode(v):v;chunks.push(a);length+=a.byteLength};
+ const obj=(id,parts)=>{offsets[id]=length;push(id+" 0 obj\n");for(const part of parts)push(part);push("\nendobj\n")};
+ const pages=Math.ceil(images.length/perPage),pageIds=Array.from({length:pages},(_,i)=>3+2*i);
+ const imageStart=3+pages*2;
+ push("%PDF-1.4\n");push(new Uint8Array([37,226,227,207,211,10]));
+ obj(1,["<< /Type /Catalog /Pages 2 0 R >>"]);
+ obj(2,["<< /Type /Pages /Count "+pages+" /Kids [ "+pageIds.map(i=>i+" 0 R").join(" ")+" ] >>"]);
+ for(let p=0;p<pages;p++){
+  const ids=images.slice(p*perPage,(p+1)*perPage),page=pageIds[p],content=page+1;
+  const margin=25,gap=10,cellH=(H-margin*2-gap*(perPage-1))/perPage,cellW=W-margin*2;
+  let commands="",resources="";
+  ids.forEach((im,i)=>{
+   const index=p*perPage+i,name="Im"+index,scale=Math.min(cellW/im.width,cellH/im.height),w=im.width*scale,h=im.height*scale;
+   const x=(W-w)/2,y=H-margin-i*(cellH+gap)-(cellH+h)/2;
+   resources+="/"+name+" "+(imageStart+index)+" 0 R ";
+   commands+="q "+w.toFixed(3)+" 0 0 "+h.toFixed(3)+" "+x.toFixed(3)+" "+y.toFixed(3)+" cm /"+name+" Do Q\n";
+  });
+  obj(page,["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << "+resources+">> >> /Contents "+content+" 0 R >>"]);
+  const data=enc.encode(commands);obj(content,["<< /Length "+data.length+" >>\nstream\n",data,"endstream"]);
+ }
+ images.forEach((im,i)=>obj(imageStart+i,["<< /Type /XObject /Subtype /Image /Width "+im.width+" /Height "+im.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+im.data.byteLength+" >>\nstream\n",im.data,"\nendstream"]));
+ const xref=length,total=imageStart+images.length;
+ push("xref\n0 "+total+"\n0000000000 65535 f \n");
+ for(let i=1;i<total;i++)push(String(offsets[i]).padStart(10,"0")+" 00000 n \n");
+ push("trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+ return new Blob(chunks,{type:"application/pdf"})
+}
+async function toJpeg(shot){
+ const im=new Image();im.src=shot.url;await im.decode();
+ const c=document.createElement("canvas");c.width=shot.width;c.height=shot.height;const ctx=c.getContext("2d",{alpha:false});ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0);
+ const blob=await canvasBlob(c,"image/jpeg",.96);return {width:c.width,height:c.height,data:new Uint8Array(await blob.arrayBuffer())}
+}
+$("pdfBtn").addEventListener("click",async()=>{
+ if(!jobs.length||exporting)return;
+ exporting=true;update();const snapshots=jobs.slice(),orientation=$("orientation").value,perPage=Number($("perPage").value);
+ try{const images=[];for(let i=0;i<snapshots.length;i++){message("PDF作成中 "+(i+1)+" / "+snapshots.length+" 枚");images.push(await toJpeg(snapshots[i]))}
+ const pdf=pdfDocument(images,orientation,perPage);
+ download(pdf,"screenshots-"+new Date().toISOString().slice(0,10)+".pdf");message("PDFを作成しました。ブラウザのダウンロードをご確認ください。","ok")
+ }catch(e){message("PDFの作成に失敗しました。"+(e.message||""),"error")}
+ finally{exporting=false;update()}
+});
+window.addEventListener("pagehide",()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+update();
+</script>
+</body>
+</html>
